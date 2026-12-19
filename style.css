@@ -339,3 +339,20 @@ html,body {background:#fafbf9}
  .portfolio-overview {grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:clamp(1.45rem,4vw,3rem)}
 }
 @media (max-width:60.99em) {.portfolio-overview {grid-template-columns:minmax(0,1fr)}}
+
+/* Give full institution names more desktop width without clipping on phones. */
+@media(min-width:75em){
+ .portfolio-overview {grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);column-gap:clamp(4rem,5.8vw,6.7rem)}
+}
+@media(min-width:97em){
+ .portfolio-overview {grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}
+}
+.overview-credentials #education dt {font-size:.92rem;letter-spacing:-.01em;line-height:1.42}
+.campus-name {white-space:nowrap}
+
+/* Align About and Experience at the top; give long school names more room. */
+.portfolio-overview .overview-main .project-gallery {margin-top:1.6rem}
+@media (min-width:75em) {
+ .portfolio-overview {grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);column-gap:clamp(3rem,4.3vw,5.7rem)}
+}
+@media(max-width:24em) {.campus-name {white-space:normal}}
