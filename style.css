@@ -356,3 +356,17 @@ html,body {background:#fafbf9}
  .portfolio-overview {grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);column-gap:clamp(3rem,4.3vw,5.7rem)}
 }
 @media(max-width:24em) {.campus-name {white-space:normal}}
+
+/* Give the bio and project grid room without moving the credentials heading. */
+.page__content #about-me > p:not(.about-links):not(.portfolio-kicker) {
+  line-height:1.68;
+  margin-bottom:.95rem;
+}
+.page__content #about-me .about-links {margin-top:1.25rem}
+.portfolio-overview .overview-main .project-gallery {margin-top:clamp(2.2rem,3.2vw,3.1rem)}
+.overview-main .gallery-heading p {margin-bottom:1.2rem}
+.page__content .overview-main .project-gallery-grid {gap:clamp(1.3rem,2vw,1.85rem) clamp(.95rem,1.55vw,1.5rem)}
+.overview-main .project-gallery-grid figcaption {margin-top:.65rem}
+@media (min-width:61em) {
+  #main .portfolio-overview {margin-top:.7rem}
+}
