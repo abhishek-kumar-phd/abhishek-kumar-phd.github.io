@@ -263,3 +263,26 @@ body{color:var(--ak-ink)}
   #main .page__content > .content-section {max-width:58rem}
 }
 .project-gallery-grid figcaption {font-family:inherit}
+
+/* Restrained editorial styling and a quiet date column. */
+:root {--ak-ink:#172b34;--ak-blue:#28566d;--ak-rule:#dce3e1;--ak-tint:#f0f4f2}
+html,body {background:#fafbf9}
+.masthead {background:#fafbf9f5;box-shadow:none}
+#main .page__content h2 {font-family:Georgia,"Times New Roman",serif;font-weight:500;letter-spacing:-.035em}
+#main .page__content #about-heading {font-size:clamp(2.15rem,4vw,3rem);line-height:1.06;margin-bottom:1rem}
+.page__content .overview-credentials .content-section > h2 {font-size:clamp(1.35rem,2.05vw,1.66rem)}
+.page__content .about-links a:first-child {background:#213f48;border-radius:4px}
+.gallery-heading h3 {font-size:1.22rem;letter-spacing:-.02em}
+.dated-roles li,.dated-degree {display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:baseline;gap:.35rem .75rem}
+.page__content .dated-roles li {font-size:.87rem;line-height:1.44;padding-block:.59rem}
+.overview-compact-list li .dated-role-label {min-width:0;color:var(--ak-ink)}
+.overview-compact-list li .dated-employer {color:#51616a}
+.overview-date,.overview-compact-list li .overview-date {
+ display:inline-block;color:#4a616c;font-size:.71rem;line-height:1.4;
+ font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;font-variant-numeric:tabular-nums;white-space:nowrap
+}
+.dated-degree .overview-date {text-align:right}
+@media (max-width:31rem) {
+  .dated-roles li,.dated-degree {grid-template-columns:minmax(0,1fr);gap:.24rem}
+  .dated-degree .overview-date {text-align:left}
+}
