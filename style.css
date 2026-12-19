@@ -557,3 +557,14 @@ html,body {background:#fafbf9}
   #publications > .paper-box {grid-template-columns:minmax(0,1fr)}
   #publications > .paper-box .paper-box-image > div {grid-template-rows:auto 10rem auto}
 }
+
+/* Use the full editorial grid for publications, matching the overview rails. */
+#main .page__content > #publications {max-width:none}
+@media (min-width:75em) {
+  #publications > .paper-box {
+    grid-template-columns:minmax(0,clamp(15rem,22vw,19rem)) minmax(0,1fr);
+    column-gap:clamp(1.4rem,3vw,2.65rem);
+  }
+  #publications > .paper-box .paper-box-image > div {grid-template-rows:auto 11.75rem auto}
+}
+#publications .orcid-link {display:flex;flex-wrap:wrap;align-items:center;gap:.24rem .6rem}
