@@ -165,3 +165,31 @@ body{color:var(--ak-ink)}
  #publications .papers-archive .paper-box>.paper-box-text {grid-row:1}
 }
 .project-showcase .paper-box-image img {aspect-ratio:6/5;background:#17191c}
+
+/* Airier spacing on the shared portfolio rails, with an always-visible project gallery. */
+.page__content {max-width:54rem}
+.page__content > .content-section + .content-section {margin-top:clamp(2.15rem,4.5vw,3.45rem)}
+.page__content > .content-section > h2 {margin-top:0;margin-bottom:.85rem}
+.page__content > .content-section > .section-intro {margin-top:0;margin-bottom:1.12rem}
+#experience dl,#education dl {margin-bottom:0}
+#experience dl dd,#education dl dd {margin-bottom:.85rem}
+.page__content .project-showcase .hardware-box {grid-template-columns:minmax(0,15rem) minmax(0,1fr);gap:1.35rem;padding:1.2rem}
+.project-gallery {margin-top:1.6rem}
+.gallery-heading h3 {margin:0 0 .35rem;padding:0;border:0;font-size:1.15rem}
+.gallery-heading p {margin:0 0 1rem;color:#516171;font-size:.87rem}
+.page__content .project-gallery-grid {list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.15rem}
+.project-gallery-grid li {margin:0;min-width:0}
+.project-gallery-grid figure {display:block;margin:0}
+.project-gallery-grid .gallery-tile-image {display:block;border-radius:8px;overflow:hidden;background:#191b1f;border:1px solid var(--ak-rule)}
+.project-gallery-grid img {display:block;width:100%;height:auto;aspect-ratio:6/5;object-fit:contain}
+.project-gallery-grid figcaption {width:100%;margin:.52rem 0 0;padding:0;color:var(--ak-ink);line-height:1.35;font-size:.89rem}
+.project-gallery-grid figcaption strong,.project-gallery-grid figcaption span {display:block}
+.project-gallery-grid figcaption span {color:#516171;margin-top:.2rem;font-size:.78rem}
+.gallery-tile-image:focus-visible {outline:2px solid #174d91;outline-offset:3px}
+.skills-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.75rem}
+.skill-group {padding:.95rem 0 1rem;border-bottom:1px solid var(--ak-rule)}
+.skill-group h3 {margin:0 0 .44rem;padding:0;border:0;font-size:1rem;line-height:1.35}
+.skill-group p {margin:0;color:#425465;font-size:.92rem;line-height:1.55;overflow-wrap:break-word}
+#publications>.paper-box {padding-block:1.35rem}
+@media(max-width:45rem){.page__content .project-gallery-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.skills-grid {column-gap:1.15rem}}
+@media(max-width:34rem){.page__content .project-showcase .hardware-box,.skills-grid {grid-template-columns:minmax(0,1fr)}.page__content .project-showcase .hardware-box {gap:.85rem;padding:.9rem}.page__content > .content-section + .content-section {margin-top:2rem}}
