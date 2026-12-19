@@ -568,3 +568,46 @@ html,body {background:#fafbf9}
   #publications > .paper-box .paper-box-image > div {grid-template-rows:auto 11.75rem auto}
 }
 #publications .orcid-link {display:flex;flex-wrap:wrap;align-items:center;gap:.24rem .6rem}
+
+/* Keep the profile compact and group secondary links in Contact. */
+.profile_box .author__name {font-size:clamp(1.04rem,1.45vw,1.3rem);white-space:nowrap}
+.profile_box .author__bio {font-size:.82rem;line-height:1.4;margin:.42rem 0 0;color:#465d62}
+.profile_box .author__urls-text {margin-top:1rem;font-size:.87rem}
+.profile_box .author__urls-text li {margin:.3rem 0}
+.profile_box .author__urls-text li:first-child {margin-bottom:.65rem}
+@media (min-width:75em) {
+  #main {grid-template-columns:minmax(16.8rem,17rem) minmax(0,1fr);column-gap:clamp(2rem,2.8vw,3.4rem)}
+  .profile_box .author__bio {white-space:nowrap}
+}
+@media (min-width:64em) and (max-width:74.99em) {
+  .profile_box .author__bio {max-width:22ch}
+}
+@media (max-width:38em) {
+  .profile_box .author__avatar {display:block;width:80px}
+  .profile_box .author__content {display:block;max-width:100%;margin-left:0}
+  .profile_box .author__bio {white-space:nowrap}
+  .profile_box .author__urls-text {display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+  .profile_box .author__urls-text li {margin:.2rem 0}
+}
+#main .page__content > #contact {max-width:none}
+.page__content .portfolio-contact-links {
+  list-style:none;
+  padding:0;
+  margin:.5rem 0 0;
+  display:flex;
+  flex-wrap:wrap;
+  gap:.55rem .7rem;
+}
+.page__content .portfolio-contact-links li {margin:0}
+.portfolio-contact-links a {
+  display:inline-flex;
+  align-items:center;
+  min-height:40px;
+  padding:.35rem .72rem;
+  border:1px solid var(--ak-rule);
+  border-radius:4px;
+  background:#f4f7f5;
+  color:var(--ak-blue);
+  overflow-wrap:anywhere;
+}
+.acad-footer .theme-credit {font-size:.79rem}
