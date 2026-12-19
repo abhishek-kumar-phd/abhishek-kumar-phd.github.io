@@ -211,3 +211,34 @@ body{color:var(--ak-ink)}
  .portfolio-overview {grid-template-columns:minmax(0,1fr);row-gap:2.15rem}
  .overview-credentials {padding-left:0;border-left:0}
 }
+
+/* Keep the overview in place while giving career and degree entries more room. */
+.page__content {max-width:62rem}
+@media (min-width:62.01em) {
+ .portfolio-overview {grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);column-gap:clamp(1.6rem,3.25vw,3rem)}
+ .overview-credentials {padding-left:clamp(1rem,1.8vw,1.55rem)}
+}
+.page__content .overview-credentials .content-section>h2 {
+ font-size:clamp(1.28rem,2vw,1.53rem);margin-bottom:1rem;line-height:1.22
+}
+.overview-credentials .content-section dl {margin:0}
+.overview-credentials .content-section dt {
+ color:var(--ak-ink);font-size:.97rem;font-weight:675;line-height:1.43;overflow-wrap:break-word
+}
+.page__content .overview-credentials .content-section dd {
+ margin:.28rem 0 0;padding-bottom:.9rem;font-size:.9rem;line-height:1.5
+}
+.overview-credentials .content-section dd+dt {border-top:1px solid var(--ak-rule);padding-top:.82rem}
+.page__content .overview-credentials .content-section dd:last-child {padding-bottom:0}
+.overview-credentials #education {margin-top:2.25rem}
+.overview-credentials #technical-skills {margin-top:2.25rem}
+.overview-credentials .skills-grid {display:block}
+.overview-credentials .skill-group {padding:.68rem 0}
+.overview-credentials .skill-group:first-child {padding-top:0}
+.overview-credentials .skill-group:last-child {padding-bottom:0;border:0}
+.overview-credentials .skill-group h3 {font-size:.92rem;margin:0 0 .25rem}
+.overview-credentials .skill-group p {font-size:.85rem;line-height:1.48}
+@media (min-width:37em) and (max-width:62em) {
+ .overview-credentials .skills-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.25rem}
+ .overview-credentials .skill-group:first-child {padding-top:.68rem}
+}
