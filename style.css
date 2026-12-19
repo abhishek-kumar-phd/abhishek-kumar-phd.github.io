@@ -321,3 +321,21 @@ html,body {background:#fafbf9}
 .page__content #about-me .about-links a {min-height:44px;display:inline-flex;align-items:center}
 .page__content #about-me .about-links a:first-child {padding:.63rem .88rem}
 @media (max-width:42em) {.profile_box .author__content {max-width:calc(100% - 96px)}}
+
+/* Full-width introduction above the projects and credentials columns. */
+.portfolio-overview {row-gap:clamp(1.7rem,3.2vw,2.5rem)}
+.portfolio-overview > #about-me {grid-column:1/-1;min-width:0}
+.page__content #about-me > p:not(.about-links):not(.portfolio-kicker) {max-width:87ch}
+.portfolio-overview .overview-main .project-gallery {margin-top:0}
+.portfolio-overview .overview-credentials {padding-left:0;border-left:0}
+.portfolio-overview .overview-credentials #experience h2,.portfolio-overview .overview-main .gallery-heading h3 {margin-top:0}
+.page__content .overview-credentials .compact-skill-groups {margin:0}
+.compact-skill-groups > div {padding:.51rem 0;border-bottom:1px solid var(--ak-rule)}
+.compact-skill-groups > div:first-child {padding-top:0}
+.compact-skill-groups > div:last-child {padding-bottom:0;border-bottom:0}
+.page__content .overview-credentials .compact-skill-groups dt {font-size:.89rem;line-height:1.32}
+.page__content .overview-credentials .compact-skill-groups dd {margin:.16rem 0 0;padding:0;color:#435765;font-size:.81rem;line-height:1.45}
+@media (min-width:61em) and (max-width:74.99em) {
+ .portfolio-overview {grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:clamp(1.45rem,4vw,3rem)}
+}
+@media (max-width:60.99em) {.portfolio-overview {grid-template-columns:minmax(0,1fr)}}
