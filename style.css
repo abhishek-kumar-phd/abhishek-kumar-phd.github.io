@@ -135,3 +135,33 @@ body{color:var(--ak-ink)}
 #publications .paper-box-image .badge {inset: auto; margin: 0; transform: none}
 #publications .paper-title a {text-decoration: none}
 #publications .paper-title a:hover, #publications .paper-title a:focus-visible {text-decoration: underline; text-underline-offset: .16em}
+
+/* A compact project gallery, followed by the three featured papers. */
+.project-showcase,.papers-archive {width:100%;min-width:0}
+.page__content .project-showcase .hardware-box {
+  display:grid;grid-template-columns:minmax(0,13rem) minmax(0,1fr);gap:1.1rem;align-items:start;
+  margin:0;padding:1rem;border:1px solid var(--ak-rule);border-radius:8px;background:#f9fbfd;
+}
+.page__content .project-showcase .hardware-box[hidden],.showcase-controls[hidden]{display:none}
+.project-showcase .hardware-box>.paper-box-image,.project-showcase .hardware-box>.paper-box-text {
+  display:block;order:initial;width:100%;min-width:0;max-width:none;margin:0;padding:0;
+}
+.project-showcase .paper-image-link {display:block}
+.project-showcase .paper-box-image img {display:block;aspect-ratio:3/2;width:100%;height:auto;max-height:none;object-fit:contain;background:#eef2f6;box-shadow:none}
+.project-showcase .paper-box-text h3 {margin:0 0 .35rem;line-height:1.35}
+.project-showcase .paper-box-text p {font-size:.91rem;line-height:1.5}
+.project-credit {display:block;color:#495d6e;font-size:.73rem;margin-top:.35rem}
+.showcase-controls {display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin:.65rem 0 0;color:#40576c;font-size:.8rem}
+.showcase-controls>div {display:flex;gap:.45rem}
+.showcase-controls button {border:1px solid #c9d7e3;border-radius:5px;min-width:42px;min-height:42px;background:#fff;color:#174d91;cursor:pointer;font:inherit;font-size:1.1rem}
+.showcase-controls button:hover,.showcase-controls button:focus-visible {background:#eaf2fa}
+.page__content .papers-archive summary {color:#174d91;cursor:pointer;font-weight:700;padding:.12rem 0}
+#publications .papers-archive>.paper-box {display:grid;grid-template-columns:minmax(0,10.5rem) minmax(0,1fr);width:100%;min-width:0;margin:0;gap:1.25rem;align-items:start;padding:1rem 0}
+#publications .papers-archive .paper-box>.paper-box-image,#publications .papers-archive .paper-box>.paper-box-text {display:block;order:initial;width:100%;min-width:0;max-width:none;margin:0;padding:0}
+.orcid-link {font-size:.87rem}
+@media(max-width:34rem){
+ .page__content .project-showcase .hardware-box,#publications .papers-archive>.paper-box {grid-template-columns:minmax(0,1fr);gap:.7rem}
+ .project-showcase .paper-box-image>div {max-width:100%}
+ #publications .papers-archive .paper-box>.paper-box-text {grid-row:1}
+}
+.project-showcase .paper-box-image img {aspect-ratio:6/5;background:#17191c}
