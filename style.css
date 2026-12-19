@@ -370,3 +370,13 @@ html,body {background:#fafbf9}
 @media (min-width:61em) {
   #main .portfolio-overview {margin-top:.7rem}
 }
+
+/* Give About Me and its project gallery the primary desktop column. */
+@media (min-width:61em) {
+  #main .portfolio-overview {
+    grid-template-columns:minmax(0,1.26fr) minmax(0,1fr);
+  }
+  .portfolio-overview .overview-main #about-me > p:not(.about-links):not(.portfolio-kicker) {
+    max-width:68ch;
+  }
+}
