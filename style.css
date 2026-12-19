@@ -460,3 +460,21 @@ html,body {background:#fafbf9}
 .page__content .overview-credentials #education .dated-degree + dt {padding-top:.64rem}
 .page__content .overview-credentials #education .dated-degree + dt::before {top:.88rem}
 .page__content .overview-credentials #education .dated-degree:last-child {padding-bottom:0;margin-bottom:0}
+
+/* Bring the detailed project carousel into the credentials column. */
+.overview-credentials #hardware {margin-top:2rem}
+.overview-credentials #hardware .section-intro {margin-top:0;font-size:.88rem}
+.page__content .overview-credentials .project-showcase .hardware-box {
+  grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);
+  gap:.85rem;
+  padding:.9rem;
+  background:#f4f7f5;
+}
+.overview-credentials .project-showcase .paper-box-image img {margin-bottom:0}
+.overview-credentials .project-showcase .paper-box-text p {font-size:.85rem}
+.overview-credentials .project-showcase .project-credit {font-size:.71rem}
+@media (max-width:31rem),(min-width:61em) and (max-width:67em) {
+  .page__content .overview-credentials .project-showcase .hardware-box {
+    grid-template-columns:minmax(0,1fr);
+  }
+}
