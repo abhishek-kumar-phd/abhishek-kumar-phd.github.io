@@ -380,3 +380,83 @@ html,body {background:#fafbf9}
     max-width:68ch;
   }
 }
+
+/* Compact résumé milestones: a career rail and degree markers. */
+.overview-credentials #experience,
+.overview-credentials #education {
+  --milestone-accent:#2c6264;
+  --milestone-line:#c7d9d5;
+  --milestone-tint:#edf4f1;
+}
+.overview-credentials #experience .dated-roles {
+  position:relative;
+  margin-inline-start:.35rem;
+  padding-inline-start:1.08rem;
+}
+.overview-credentials #experience .dated-roles::before {
+  content:"";
+  position:absolute;
+  inset:.7rem auto .75rem 0;
+  width:1px;
+  background:var(--milestone-line);
+}
+.overview-credentials #experience .dated-roles li {
+  position:relative;
+  border-top:0;
+  padding-block:.55rem;
+  align-items:start;
+}
+.overview-credentials #experience .dated-roles li:first-child {padding-top:.15rem}
+.overview-credentials #experience .dated-roles li::before {
+  content:"";
+  position:absolute;
+  top:.97rem;
+  left:-1.08rem;
+  width:.5rem;
+  height:.5rem;
+  border:1px solid var(--milestone-accent);
+  border-radius:50%;
+  background:#fafbf9;
+  transform:translate(-42%,-50%);
+}
+.overview-credentials #experience .dated-roles li:first-child::before {
+  top:.57rem;
+  background:var(--milestone-accent);
+  box-shadow:0 0 0 3px var(--milestone-tint);
+}
+.overview-credentials #experience .overview-date {
+  background:var(--milestone-tint);
+  color:#365854;
+  padding:.12rem .38rem;
+  border-radius:4px;
+  font-variant-numeric:tabular-nums;
+}
+.overview-credentials #education dl {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  padding-inline-start:1.5rem;
+}
+.overview-credentials #education dt {
+  position:relative;
+  overflow-wrap:break-word;
+}
+.overview-credentials #education dt::before {
+  content:"";
+  position:absolute;
+  inset:.25em auto auto -1.45rem;
+  width:.9rem;
+  height:.9rem;
+  border-radius:2px;
+  background:var(--milestone-tint) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%232c6264' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2 8 8-4 8 4-8 4-8-4Zm4 2v4c2 2 6 2 8 0v-4m4-2v5'/%3E%3C/svg%3E") center / 95% no-repeat;
+}
+.overview-credentials #education .dated-degree:last-child {margin-bottom:0}
+@media (max-width:31rem) {
+  .overview-credentials #experience .overview-date {justify-self:start}
+}
+.page__content .overview-credentials #education .dated-degree {
+  padding-bottom:.45rem;
+  margin-bottom:.6rem;
+}
+.page__content .overview-credentials #education .dated-degree + dt {padding-top:.64rem}
+.page__content .overview-credentials #education .dated-degree + dt::before {top:.88rem}
+.page__content .overview-credentials #education .dated-degree:last-child {padding-bottom:0;margin-bottom:0}
