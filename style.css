@@ -309,3 +309,15 @@ html,body {background:#fafbf9}
 @media(max-width:40em){.device-panel-grid {grid-template-columns:minmax(0,1fr)}.device-panel-grid img {max-height:17rem}}
 
 .portfolio-overview ~ #hardware {margin-top:clamp(2.3rem,4.3vw,3.6rem)}
+
+/* Employer-facing introduction and one clear primary action. */
+#about-me .portfolio-kicker {
+  margin:0 0 .65rem;color:#48626b;font-size:.72rem;font-weight:650;
+  letter-spacing:.13em;line-height:1.4;text-transform:uppercase
+}
+#main .page__content #about-heading {font-size:clamp(2rem,3.9vw,3.25rem);max-width:16ch;text-wrap:balance}
+.page__content #about-me > p:not(.about-links):not(.portfolio-kicker) {max-width:55ch;line-height:1.58;margin-bottom:.7rem}
+.page__content #about-me .about-links {gap:.65rem 1.05rem;margin-top:1.1rem;padding-top:.15rem}
+.page__content #about-me .about-links a {min-height:44px;display:inline-flex;align-items:center}
+.page__content #about-me .about-links a:first-child {padding:.63rem .88rem}
+@media (max-width:42em) {.profile_box .author__content {max-width:calc(100% - 96px)}}
