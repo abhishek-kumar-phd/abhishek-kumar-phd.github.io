@@ -193,3 +193,21 @@ body{color:var(--ak-ink)}
 #publications>.paper-box {padding-block:1.35rem}
 @media(max-width:45rem){.page__content .project-gallery-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.skills-grid {column-gap:1.15rem}}
 @media(max-width:34rem){.page__content .project-showcase .hardware-box,.skills-grid {grid-template-columns:minmax(0,1fr)}.page__content .project-showcase .hardware-box {gap:.85rem;padding:.9rem}.page__content > .content-section + .content-section {margin-top:2rem}}
+
+/* Profile overview: a wider project rail and a dedicated credentials rail. */
+.page__content {max-width:58rem}
+.portfolio-overview {display:grid;grid-template-columns:minmax(0,1.52fr) minmax(0,1fr);column-gap:clamp(1.65rem,3.4vw,3rem);align-items:start}
+.overview-main,.overview-credentials {min-width:0}
+.overview-credentials {padding-left:1.45rem;border-left:1px solid var(--ak-rule)}
+.page__content .overview-credentials .content-section>h2 {margin:0 0 .8rem;font-size:clamp(1.16rem,2vw,1.38rem);line-height:1.25}
+.overview-credentials #education {margin-top:1.8rem}
+.overview-credentials dl {margin-top:0}
+.overview-credentials dt {font-size:.92rem;line-height:1.45}
+.page__content .overview-credentials dd {margin-left:0;margin-bottom:.85rem;color:#4d5e6f;font-size:.85rem;line-height:1.45}
+.overview-main .project-gallery {margin-top:1.8rem;scroll-margin-top:7.5rem}
+.page__content .overview-main .project-gallery-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.page__content > .portfolio-overview + .content-section {margin-top:clamp(2.3rem,4.3vw,3.6rem)}
+@media (max-width:62em) {
+ .portfolio-overview {grid-template-columns:minmax(0,1fr);row-gap:2.15rem}
+ .overview-credentials {padding-left:0;border-left:0}
+}
