@@ -478,3 +478,24 @@ html,body {background:#fafbf9}
     grid-template-columns:minmax(0,1fr);
   }
 }
+
+#publications > .acs-feature {
+  grid-template-columns:minmax(0,clamp(11rem,26vw,19rem)) minmax(0,1fr);
+}
+#publications .acs-paper-preview {
+  display:inline-flex;
+  align-items:center;
+  gap:.55rem;
+  margin-top:.68rem;
+  color:var(--ak-blue);
+  font-size:.84rem;
+}
+#publications .acs-paper-preview img {
+  width:2.3rem;
+  height:auto;
+  border:1px solid var(--ak-rule);
+  border-radius:3px;
+}
+@media(max-width:40em) {
+  #publications > .acs-feature {grid-template-columns:minmax(0,1fr)}
+}
