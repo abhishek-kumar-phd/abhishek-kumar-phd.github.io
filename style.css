@@ -242,3 +242,12 @@ body{color:var(--ak-ink)}
  .overview-credentials .skills-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.25rem}
  .overview-credentials .skill-group:first-child {padding-top:.68rem}
 }
+
+/* Concise recruiting overview; detailed experience remains in the linked résumé. */
+.page__content .overview-compact-list {margin:0;padding:0;list-style:none}
+.page__content .overview-compact-list li {margin:0;padding:.49rem 0;font-size:.92rem;line-height:1.42;overflow-wrap:break-word}
+.page__content .overview-compact-list li+li {border-top:1px solid var(--ak-rule)}
+.page__content .overview-compact-list li:first-child {padding-top:0}
+.page__content .overview-compact-list li:last-child {padding-bottom:0}
+.overview-compact-list li span {color:#44596c}
+.overview-credentials #education,.overview-credentials #technical-skills {margin-top:1.9rem}
