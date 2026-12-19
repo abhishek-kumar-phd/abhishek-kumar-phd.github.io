@@ -499,3 +499,23 @@ html,body {background:#fafbf9}
 @media(max-width:40em) {
   #publications > .acs-feature {grid-template-columns:minmax(0,1fr)}
 }
+
+#publications .carbon-journal {
+  padding:.78rem .85rem;
+  border:1px solid var(--ak-rule);
+  border-radius:6px;
+  background:var(--ak-tint);
+  gap:.38rem;
+  color:#405c65;
+  font-size:.8rem;
+}
+#publications .carbon-journal .badge {
+  padding:0;
+  background:none;
+  box-shadow:none;
+  color:var(--ak-ink);
+  font-size:.9rem;
+}
+#publications .carbon-feature .paper-box-text > p:last-child {
+  margin-top:.65rem;
+}
