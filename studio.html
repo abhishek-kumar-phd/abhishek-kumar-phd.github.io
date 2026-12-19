@@ -1,0 +1,75 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content="noindex,nofollow"><title>Portfolio editor · Abhishek Kumar</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f4;color:#182e33;font:15px/1.5 system-ui}header,footer,.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}header,footer{padding:14px 3%;background:white;border-bottom:1px solid #d8e1de}h1{font-size:21px;letter-spacing:-.7px;margin:0 auto 0 0}button,select,a{color:#00665c;background:white;border:1px solid #b8cdca;border-radius:6px;padding:9px 12px;font:600 14px system-ui;text-decoration:none;cursor:pointer}button:hover,a:hover{background:#e3f4ec}.primary{background:#00665c;color:white}.primary:hover{background:#034b45}main{display:grid;grid-template-columns:minmax(320px,32%) 1fr;height:calc(100dvh - 154px);min-height:430px}aside{padding:20px;overflow:auto}select,input,textarea{width:100%;font:inherit;padding:10px;background:white;color:inherit;border:1px solid #b8cdca;border-radius:6px}textarea{resize:vertical}label{display:block;font-weight:600;margin:16px 0 5px}input,textarea{font-weight:400;margin-top:5px}iframe{border:0;width:100%;height:100%;background:white}#status{color:#00665c;font-size:13px}footer{font-size:14px;border-top:1px solid #d8e1de}footer span{flex:1;min-width:245px}#version{width:auto}.bar{justify-content:space-between}p{margin:8px 0}#toggle{display:none}button:disabled{opacity:.5} @media(max-width:800px){main{display:block;height:auto}iframe{display:none;height:75dvh}main.show iframe{display:block}main.show aside{display:none}#toggle{display:block}header{position:sticky;top:0}h1{width:100%}aside{padding:14px}footer{padding-bottom:30px}}
+</style>
+<header><h1>Portfolio editor</h1><select id=version aria-label="Page"><option value="index.html">Full version</option><option value="lite.html">Lite version</option></select><button id=toggle>Preview</button><button id=save class=primary disabled>Download page</button></header>
+<main><aside><div class=bar><span id=status role=status>Loading…</span><button id=reset>Discard draft</button></div><p>Edit one version at a time. Drafts stay in this browser.</p><label for=group>Section</label><select id=group></select><div id=fields></div></aside><iframe sandbox="allow-scripts" title="Preview of your changes"></iframe></main>
+<footer><span><b>Ready to publish?</b> Download the page, then upload that exact filename to GitHub and choose Commit changes. Only a repository writer can publish.</span><a href="https://github.com/abhishek-kumar-phd/abhishek-kumar-phd.github.io/upload/main" target=_blank rel=noopener>Open GitHub upload ↗</a><a href="./" target=_blank rel=noopener>Live site ↗</a></footer>
+<script>
+const $=id=>document.getElementById(id),v=$('version'),g=$('group'),f=$('fields'),frame=document.querySelector('iframe'),statusEl=$('status');
+let doc,groups,key,changes,source,timer,active,seq=0;
+function serialize(){return '<!doctype html>\n'+doc.documentElement.outerHTML}
+function preview(){
+ clearTimeout(timer);
+ let target=groups[g.value]?.anchor;
+ let extra='<base href="'+new URL('./',location.href).href+'"><style>html{scroll-behavior:auto!important}</style>';
+ let jump='<script>addEventListener("load",()=>{let el=document.getElementById('+JSON.stringify(target||'')+');if(el){el.querySelectorAll("details").forEach(d=>d.open=true);el.scrollIntoView()}})<\/script>';
+ let out=serialize();if(groups[g.value]?.panel)out=out.replace("</body>","<script>addEventListener('load',()=>document.querySelector('["+groups[g.value].panel+"]').click())<\/script></body>");frame.srcdoc=out.replace('<head>','<head>'+extra).replace('</body>',jump+'</body>')
+}
+function valid(x){return !x.attr||(/^(https:\/\/|mailto:|tel:|#|[a-z0-9_.-]+(?:[/?#]|$))/i.test(x.value)&&!/[\s<>\\]/.test(x.value))}
+function persist(){
+ try{localStorage.setItem(key,JSON.stringify({source,changes}));statusEl.textContent='Draft saved locally'}catch{statusEl.textContent='Storage unavailable · download before leaving'}
+}
+function show(){
+ f.replaceChildren();let group=groups[g.value];if(!group)return;
+ for(let x of group.items){
+ let l=document.createElement('label'),i=document.createElement(x.value.length>62?'textarea':'input');
+ l.textContent=x.label;if(i.tagName==='TEXTAREA')i.rows=Math.min(8,Math.ceil(x.value.length/38)+1);
+ i.value=x.value;l.append(i);f.append(l);
+ i.oninput=()=>{
+ let next=i.value;if(x.attr)next=next.trim();
+ if(!valid({...x,value:next})){i.setCustomValidity('Use an https:// address, email link, phone link or local filename.');i.reportValidity();return}
+ i.setCustomValidity('');x.set(next);changes[x.id]=next;persist();clearTimeout(timer);timer=setTimeout(preview,450)
+ };i.onblur=()=>{i.value=x.value;i.setCustomValidity('')}
+ }
+ preview()
+}
+async function load(clear=false){
+ let id=++seq;clearTimeout(timer);$('save').disabled=true;f.replaceChildren();g.replaceChildren();frame.srcdoc='';statusEl.textContent='Loading…';active=v.value;key='ak-studio-v1-'+active;
+ try{
+ if(clear)try{localStorage.removeItem(key)}catch{}
+ let response=await fetch(active,{cache:'no-store'});if(!response.ok)throw Error('Page unavailable');let html=await response.text();if(id!==seq)return;
+ source=html;doc=new DOMParser().parseFromString(html,'text/html');groups=[];changes={};let count=0;
+ function add(name,root,anchor){
+ if(!root)return;let items=[],n=0;
+ function item(node,attr,label){
+ let x={id:count++,label,attr,value:attr?node.getAttribute(attr):node.data,set(val){this.value=val;if(attr)node.setAttribute(attr,val);else node.data=val}};
+ items.push(x)}
+ let walk=doc.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);
+ while(walk.nextNode()){
+ let el=walk.currentNode;
+ if(el.nodeType===1){
+ if(el.matches('a[href]')&&!el.getAttribute('href').startsWith('#')&&!['lite.html','index.html'].includes(el.getAttribute('href')))item(el,'href','Link · '+(el.textContent.trim()||el.getAttribute('aria-label')||'Figure').slice(0,52));
+ if(el.matches('img[src]')&&!el.getAttribute('src').startsWith('data:'))item(el,'src','Image file · '+(el.alt||el.getAttribute('src')).slice(0,45));
+ continue}
+ if(!el.data.trim()||el.parentElement?.closest('style,script,svg,button[aria-label="Close"]')||/^[·×↗↓–]+$/.test(el.data.trim()))continue;
+ item(el,null,({H1:'Name',H2:'Heading',H3:'Title',A:'Link text',TIME:'Date',STRONG:'Emphasis',DT:'Category',DD:'Details',P:'Paragraph'}[el.parentElement?.tagName]||'Text')+' '+(++n))
+ }
+ if(items.length)groups.push({name,items,anchor})
+ }
+ let q=s=>doc.querySelector(s);
+ add('Profile',q('.bio,.profile_box'),null);add('About',q('#about-me'),'about-me');add('Education',q('#education'),'education');add('Hardware gallery',q('#work,.project-gallery-grid'),'work');
+ doc.querySelectorAll('template[id]').forEach(t=>{add(t.content.querySelector('h2')?.textContent||t.id.replace('case-','Project · '),t.content,undefined);groups.at(-1).panel=t.id.startsWith('case-')?'data-project-case='+t.id.slice(5):'data-id='+t.id});
+ for(let k of ['hardware','experience','technical-skills','publications','patents','awards','contact'])add(q('#'+k+' h2')?.textContent||k,q('#'+k),k);
+ let draft;try{draft=JSON.parse(localStorage.getItem(key))}catch{}
+ statusEl.textContent='Live page loaded';
+ if(draft?.source===source){changes=draft.changes;for(let x of groups.flatMap(r=>r.items))if(typeof changes[x.id]==='string'&&valid({...x,value:changes[x.id]}))x.set(changes[x.id]);statusEl.textContent='Draft restored'}
+ else if(draft)statusEl.textContent='Site updated · using live copy';
+ groups.forEach((r,i)=>g.add(new Option(r.name,i)));show();$('save').disabled=false
+ }catch(e){statusEl.textContent='Could not load page. Refresh to retry.';console.error(e)}
+}
+g.onchange=show;v.onchange=()=>load();$('reset').onclick=()=>{if(confirm('Discard this browser draft and reload the live page?'))load(true)};
+$('toggle').onclick=()=>{$('toggle').textContent=document.querySelector('main').classList.toggle('show')?'Edit':'Preview'};
+$('save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([serialize()],{type:'text/html;charset=utf-8'}));a.download=active;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);statusEl.textContent='Downloaded '+active+' · upload to publish'};
+load()
+</script></html>
