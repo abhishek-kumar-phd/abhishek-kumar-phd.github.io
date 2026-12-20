@@ -168,9 +168,9 @@ window.PORTFOLIO = {
     "bio": "I started by modeling flow through pumps. Today I design fluid channels and optical assemblies for handheld and bedside devices.",
     "education": "",
     "portrait": {
-      "src": "assets/portrait.png",
-      "alt": "Abhishek speaking at a lectern at BITS Pilani",
-      "credit": "BITS Pilani"
+      "src": "assets/abhishek-headshot.png",
+      "alt": "Abhishek Kumar, PhD",
+      "credit": ""
     },
     "pdf": "assets/Abhishek-Kumar-Resume.pdf"
   },
