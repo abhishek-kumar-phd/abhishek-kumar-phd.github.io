@@ -1,18 +1,69 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content="noindex,nofollow"><title>Portfolio editor · Abhishek Kumar</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f6f7f4;color:#182e33;font:15px/1.5 system-ui}header,footer,.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}header,footer{padding:14px 3%;background:white;border-bottom:1px solid #d8e1de}h1{font-size:21px;letter-spacing:-.7px;margin:0 auto 0 0}button,select,a{color:#00665c;background:white;border:1px solid #b8cdca;border-radius:6px;padding:9px 12px;font:600 14px system-ui;text-decoration:none;cursor:pointer}button:hover,a:hover{background:#e3f4ec}.primary{background:#00665c;color:white}.primary:hover{background:#034b45}main{display:grid;grid-template-columns:minmax(320px,32%) 1fr;height:calc(100dvh - 154px);min-height:430px}aside{padding:20px;overflow:auto}select,input,textarea{width:100%;font:inherit;padding:10px;background:white;color:inherit;border:1px solid #b8cdca;border-radius:6px}textarea{resize:vertical}label{display:block;font-weight:600;margin:16px 0 5px}input,textarea{font-weight:400;margin-top:5px}iframe{border:0;width:100%;height:100%;background:white}#status{color:#00665c;font-size:13px}footer{font-size:14px;border-top:1px solid #d8e1de}footer span{flex:1;min-width:245px}#version{width:auto}.bar{justify-content:space-between}p{margin:8px 0}#toggle{display:none}button:disabled{opacity:.5} @media(max-width:800px){main{display:block;height:auto}iframe{display:none;height:75dvh}main.show iframe{display:block}main.show aside{display:none}#toggle{display:block}header{position:sticky;top:0}h1{width:100%}aside{padding:14px}footer{padding-bottom:30px}}
-</style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f4;color:#182e33;font:15px/1.5 system-ui}header,footer,.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}header,footer{padding:14px 3%;background:white;border-bottom:1px solid #d8e1de}h1{font-size:21px;letter-spacing:-.7px;margin:0 auto 0 0}button,select,a{color:#00665c;background:white;border:1px solid #b8cdca;border-radius:6px;padding:9px 12px;font:600 14px system-ui;text-decoration:none;cursor:pointer}button:hover,a:hover{background:#e3f4ec}.primary{background:#00665c;color:white}.primary:hover{background:#034b45}main{display:grid;grid-template-columns:minmax(320px,32%) 1fr;height:calc(100dvh - 154px);min-height:430px}aside{padding:20px;overflow:auto}select,input,textarea{width:100%;font:inherit;padding:10px;background:white;color:inherit;border:1px solid #b8cdca;border-radius:6px}textarea{resize:vertical}label{display:block;font-weight:600;margin:16px 0 5px}input,textarea{font-weight:400;margin-top:5px}iframe{border:0;width:100%;height:100%;background:white}#status{color:#00665c;font-size:13px}footer{font-size:14px;border-top:1px solid #d8e1de}footer span{flex:1;min-width:245px}#version{width:auto}.bar{justify-content:space-between}p{margin:8px 0}#toggle{display:block}main.show{display:block}main.show aside{display:none}main.show iframe{display:block;width:100%}button:disabled{opacity:.5} @media(max-width:800px){main{display:block;height:auto}iframe{display:none;height:75dvh}main.show iframe{display:block}main.show aside{display:none}#toggle{display:block}header{position:sticky;top:0}h1{width:100%}aside{padding:14px}footer{padding-bottom:30px}}
+#design{background:white;border:1px solid #c9dad6;border-radius:9px;padding:12px;margin:14px 0}#design summary{cursor:pointer;font-weight:650;color:#00665c}#design label{font-size:14px;margin:10px 0}#design select{margin-top:4px;font-weight:400;padding:7px}#design button{width:100%}#design p{font-size:13px;color:#42575a}aside{min-width:0}#design summary::marker{color:#087367}</style>
 <header><h1>Portfolio editor</h1><select id=version aria-label="Page"><option value="index.html">Full version</option><option value="lite.html">Lite version</option></select><button id=toggle>Preview</button><button id=save class=primary disabled>Download page</button></header>
-<main><aside><div class=bar><span id=status role=status>Loading…</span><button id=reset>Discard draft</button></div><p>Edit one version at a time. Drafts stay in this browser.</p><label for=group>Section</label><select id=group></select><div id=fields></div></aside><iframe sandbox="allow-scripts" title="Preview of your changes"></iframe></main>
+<main><aside><div class=bar><span id=status role=status>Loading…</span><button id=reset>Discard draft</button></div><p>Edit one version at a time. Drafts stay in this browser.</p><details id=design><summary>Design · Fonts, layout &amp; margins</summary><p>Applies to this version. Smaller screens adapt automatically.</p><div id=options></div><button id=defaults>Reset design only</button></details><label for=group>Section</label><select id=group></select><div id=fields></div></aside><iframe sandbox="allow-scripts" title="Preview of your changes"></iframe></main>
 <footer><span><b>Ready to publish?</b> Download the page, then upload that exact filename to GitHub and choose Commit changes. Only a repository writer can publish.</span><a href="https://github.com/abhishek-kumar-phd/abhishek-kumar-phd.github.io/upload/main" target=_blank rel=noopener>Open GitHub upload ↗</a><a href="./" target=_blank rel=noopener>Live site ↗</a></footer>
 <script>
 const $=id=>document.getElementById(id),v=$('version'),g=$('group'),f=$('fields'),frame=document.querySelector('iframe'),statusEl=$('status');
 let doc,groups,key,changes,source,timer,active,seq=0;
+
+const fontList=['Arial, sans-serif','Georgia, serif','system-ui, sans-serif','Verdana, sans-serif','Times New Roman, serif','Trebuchet MS, sans-serif'];
+const choices={
+ bodyFont:['Body font',...fontList],titleFont:['Heading font',...fontList],
+ size:['Text size','14px','15px','16px','17px','18px','19px','20px'],
+ heading:['Section heading size','22px','24px','28px','30px','32px','36px','40px'],
+ line:['Line spacing','1.3','1.45','1.6','1.75','1.9'],
+ layout:['Desktop layout','Stacked','Side by side'],
+ columns:['Project gallery columns','1','2','3','4'],
+ width:['Maximum page width','960px','1100px','1200px','1360px','1500px'],
+ margin:['Side margins (minimum)','2vw','4vw','6vw','8vw','10vw','12vw'],
+ topSpace:['Space above profile','8px','16px','24px','32px','48px','64px','80px'],
+ gap:['Space above and below sections','8px','12px','16px','24px','32px','40px','48px','60px']};
+function designUI(){
+ const box=$('options');box.replaceChildren();
+ let stored={};try{stored=JSON.parse(doc.getElementById('ak-layout')?.dataset.options||'{}')}catch{}
+ for(const [id,[title,...values]] of Object.entries(choices)){
+ let l=document.createElement('label'),sel=document.createElement('select');l.textContent=title;sel.id='opt-'+id;
+ sel.add(new Option('Original',''));values.forEach(val=>sel.add(new Option(val.split(',')[0],val)));
+ let current=(changes.design||stored)?.[id];if(values.includes(current))sel.value=current;
+ sel.onchange=()=>{applyDesign();persist();preview()};l.append(sel);box.append(l)
+ }
+ if(changes.design)applyDesign()
+}
+function applyDesign(){
+ const o={};for(const k of Object.keys(choices)){const val=$('opt-'+k).value;if(val&&choices[k].slice(1).includes(val))o[k]=val}
+ changes.design=o;doc.getElementById('ak-layout')?.remove();if(!Object.keys(o).length)return;
+ const lite=active==='lite.html',page=lite?'body #main':'html body';let css='';
+ function rule(selector,prop,val){if(val)css+=selector+'{'+prop+':'+val+'!important}'}
+ const text='body,body main,body #main,body :is(main,#main,dialog) :is(p,li,dt,dd,summary,figcaption,.post,.dated-employer),body #main .page__content p';
+ rule(text,'font-family',o.bodyFont);
+ rule('body :is(h1,h2,h3,h4,.paper-title,.grid button),body #main .author__name,body #main .page__content :is(h2,h3)','font-family',o.titleFont);
+ rule(text,'font-size',o.size);rule(text,'line-height',o.line);
+ rule('body main h2,body #main .page__content h2,body dialog h2','font-size',o.heading&&'min('+o.heading+',7.5vw)');
+ rule(page,'max-width',o.width);
+ if(o.margin||o.width){
+ rule(page,'width','calc(100% - 2 * '+(o.margin||'4.5vw')+')');rule(page,'margin-inline','auto');
+ if(lite)rule(page,'padding-inline','0')
+ }
+ rule(lite?page:'body .intro','padding-top',o.topSpace);
+ rule('body main section,body #main .page__content section.content-section','padding-block',o.gap);
+ if(o.columns){let gal=lite?'body #main .page__content .project-gallery-grid':'body main .grid';rule(gal,'display','grid');rule(gal,'grid-template-columns','repeat('+o.columns+',minmax(0,1fr))');css+='@media(max-width:960px){'+gal+'{grid-template-columns:repeat('+Math.min(2,+o.columns)+',minmax(0,1fr))!important}}@media(max-width:600px){'+gal+'{grid-template-columns:1fr!important}}'}
+ if(o.layout){let stack=o.layout==='Stacked';
+ css+='@media(min-width:1051px){';
+ if(lite){css+='body #main{display:grid!important;grid-template-columns:'+(stack?'minmax(0,1fr)':'minmax(215px,26%) minmax(0,1fr)')+'!important;gap:24px!important}body #main>.sidebar,body #main>.page{width:100%!important;float:none!important;margin:0!important;min-width:0}body #main:before,body #main:after{display:none!important}body #main .author__bio{white-space:normal!important}';if(stack)css+='body #main>.sidebar{position:static!important}body #main .portfolio-overview{grid-template-columns:1fr!important}'}
+ else css+='body .intro{grid-template-columns:'+(stack?'minmax(150px,23%) minmax(0,1fr)':'21fr 38fr 34fr')+'!important;row-gap:24px}'+(stack?'body .intro aside{grid-column:1/-1}body .intro figure{max-width:260px}':'');
+ css+='}'}
+ css+='body :is(main,#main,dialog){overflow-wrap:anywhere}body #main .author__bio{white-space:normal!important}body .intro .bio,body .intro aside{min-width:0}';
+ let style=doc.createElement('style');style.id='ak-layout';style.dataset.options=JSON.stringify(o);style.textContent=css;doc.head.append(style)
+}
+$('defaults').onclick=()=>{if(!groups?.length||$('save').disabled)return;document.querySelectorAll('#options select').forEach(x=>x.value='');applyDesign();persist();preview()};
 function serialize(){return '<!doctype html>\n'+doc.documentElement.outerHTML}
 function preview(){
  clearTimeout(timer);
  let target=groups[g.value]?.anchor;
- let extra='<base href="'+new URL('./',location.href).href+'"><style>html{scroll-behavior:auto!important}</style>';
+ let extra='<base href="'+new URL('./',location.href).href+'"><style>html{scroll-behavior:auto!important}#design{background:white;border:1px solid #c9dad6;border-radius:9px;padding:12px;margin:14px 0}#design summary{cursor:pointer;font-weight:650;color:#00665c}#design label{font-size:14px;margin:10px 0}#design select{margin-top:4px;font-weight:400;padding:7px}#design button{width:100%}#design p{font-size:13px;color:#42575a}aside{min-width:0}#design summary::marker{color:#087367}</style>';
  let jump='<script>addEventListener("load",()=>{let el=document.getElementById('+JSON.stringify(target||'')+');if(el){el.querySelectorAll("details").forEach(d=>d.open=true);el.scrollIntoView()}})<\/script>';
  let out=serialize();if(groups[g.value]?.panel)out=out.replace("</body>","<script>addEventListener('load',()=>document.querySelector('["+groups[g.value].panel+"]').click())<\/script></body>");frame.srcdoc=out.replace('<head>','<head>'+extra).replace('</body>',jump+'</body>')
 }
@@ -35,7 +86,7 @@ function show(){
  preview()
 }
 async function load(clear=false){
- let id=++seq;clearTimeout(timer);$('save').disabled=true;f.replaceChildren();g.replaceChildren();frame.srcdoc='';statusEl.textContent='Loading…';active=v.value;key='ak-studio-v1-'+active;
+ let id=++seq;clearTimeout(timer);$('save').disabled=true;$('options').replaceChildren();f.replaceChildren();g.replaceChildren();frame.srcdoc='';statusEl.textContent='Loading…';active=v.value;key='ak-studio-v1-'+active;
  try{
  if(clear)try{localStorage.removeItem(key)}catch{}
  let response=await fetch(active,{cache:'no-store'});if(!response.ok)throw Error('Page unavailable');let html=await response.text();if(id!==seq)return;
@@ -65,7 +116,7 @@ async function load(clear=false){
  statusEl.textContent='Live page loaded';
  if(draft?.source===source){changes=draft.changes;for(let x of groups.flatMap(r=>r.items))if(typeof changes[x.id]==='string'&&valid({...x,value:changes[x.id]}))x.set(changes[x.id]);statusEl.textContent='Draft restored'}
  else if(draft)statusEl.textContent='Site updated · using live copy';
- groups.forEach((r,i)=>g.add(new Option(r.name,i)));show();$('save').disabled=false
+ designUI();groups.forEach((r,i)=>g.add(new Option(r.name,i)));show();$('save').disabled=false
  }catch(e){statusEl.textContent='Could not load page. Refresh to retry.';console.error(e)}
 }
 g.onchange=show;v.onchange=()=>load();$('reset').onclick=()=>{if(confirm('Discard this browser draft and reload the live page?'))load(true)};
