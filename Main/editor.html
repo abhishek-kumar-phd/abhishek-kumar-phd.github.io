@@ -1,0 +1,1590 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'self' file: 'unsafe-inline'; img-src 'self' file: data:; frame-src 'self' file:; style-src 'unsafe-inline'; font-src 'self' file:; base-uri 'none'; form-action 'none'">
+  <title>Main version · Editor</title>
+  <style>
+    @font-face{font-family:Inter;src:url(assets/inter-regular.ttf)}
+    @font-face{font-family:"Space Grotesk";src:url(assets/SpaceGrotesk_400Regular.ttf)}
+    @font-face{font-family:Manrope;src:url(assets/manrope-bold.ttf)}
+    .swatch{border:1px solid var(--line);border-radius:8px;padding:20px;margin-bottom:16px}
+    .swatch div{font-size:26px;letter-spacing:-.045em;line-height:1.2;margin-bottom:6px}
+    .swatch:before{content:"";display:block;width:34px;height:3px;background:var(--sample-accent);margin-bottom:14px}
+    :root {
+      --canvas:#f9f8f4;
+      --ink:#24231f;
+      --rust:#a13912;
+      --line:#dedcd4;
+      --muted:#64625a;
+      font:15px/1.5 system-ui,sans-serif;
+      color:var(--ink);
+      background:var(--canvas);
+    }
+    * { box-sizing:border-box }
+    body { margin:0; height:100vh; height:100dvh; display:flex; flex-direction:column }
+    h1,h2,p { margin:0 }
+    h1 { font-size:clamp(18px,2.1vw,25px); letter-spacing:-.04em; font-weight:620 }
+    h1:before { content:""; display:inline-block; width:.43em; height:.43em; background:var(--rust); border-radius:50%; margin-right:.45em; vertical-align:.14em }
+    h2 { font-size:15px; font-weight:600 }
+    header,.bar,.actions,.row { display:flex; align-items:center; gap:8px; flex-wrap:wrap }
+    header,.bar { justify-content:space-between; border-bottom:1px solid var(--line) }
+    header { padding:15px 22px }
+    .bar { padding:10px 18px; background:var(--canvas) }
+    .actions { margin-left:auto }
+    #zipStatus { color:var(--rust); order:4; font-size:13px; max-width:34ch }
+    #zipStatus:empty { display:none }
+    button,textarea { background:white; color:inherit; border-radius:6px; font:inherit; border:1px solid #cbc9bf }
+    button { font-size:14px; padding:9px 14px; line-height:1.4; cursor:pointer; font-weight:540 }
+    button:hover:not(:disabled) { background:#f4e9e1; border-color:var(--rust) }
+    button:disabled { opacity:.47; cursor:default }
+    #downloadZip,body.offline #save,button[aria-pressed=true] { background:var(--ink); border-color:var(--ink); color:white }
+    #downloadZip:hover:not(:disabled),body.offline #save:hover:not(:disabled),button[aria-pressed=true]:hover:not(:disabled) { background:var(--rust) }
+    :focus-visible { outline:2px solid var(--rust); outline-offset:2px }
+    main { display:grid; grid-template-columns:clamp(370px,35vw,540px) 1fr; min-height:0; flex:1 }
+    aside { overflow:auto; padding:20px 22px 70px; border-right:1px solid var(--line) }
+    aside>p,.hint,ol { font-size:14px; color:var(--muted); margin:6px 0 18px }
+    ol { padding-left:20px }
+    li+li { margin-top:5px }
+    #status { color:var(--rust); font-size:14px; margin-bottom:12px; font-weight:550 }
+    #status:empty { display:none }
+    details { border-top:1px solid var(--line); min-width:0; scroll-margin-top:8px }
+    summary { cursor:pointer; font-weight:590; display:flex; align-items:center; gap:10px; padding:15px 2px; list-style:none; overflow-wrap:anywhere }
+    summary::-webkit-details-marker { display:none }
+    summary:after { content:"+"; color:var(--rust); font-size:18px; font-weight:400; margin-left:auto }
+    details[open]>summary:after { content:"−" }
+    details[open]>summary { color:var(--rust) }
+    .body { margin-bottom:20px }
+    details details { border-left:2px solid var(--line); padding-left:11px }
+    details details summary { font-size:14px; padding:10px 2px }
+    label,.field { display:block; margin:0 0 16px; font-size:14px; font-weight:570; overflow-wrap:anywhere }
+    textarea { display:block; width:100%; resize:vertical; font-size:15px; font-weight:400; padding:9px 11px; margin-top:6px }
+    @supports (field-sizing:content) {
+      textarea { field-sizing:content; min-height:45px; max-height:16em }
+    }
+    .row { margin:0 0 12px; gap:6px }
+    .row button,.bar button { font-size:13px; padding:8px 10px }
+    .remove { color:var(--rust) }
+    input[type=range] { display:block; width:100%; height:26px; margin:4px 0; accent-color:var(--rust) }
+    .reading { float:right; font-variant-numeric:tabular-nums; color:var(--rust) }
+    .thumb { display:block; width:100%; height:148px; margin:8px 0; object-fit:contain; background:white; border:1px solid var(--line); border-radius:6px }
+    .file { font-size:13px; font-weight:400; margin:5px 0 9px; color:var(--muted) }
+    select,.hex { width:100%; min-height:42px; margin-top:6px; padding:8px 10px; background:#fff; color:var(--ink); font:400 15px system-ui,sans-serif; border-radius:6px; border:1px solid #cbc9bf }
+    .colorRow,.switch { display:flex; align-items:center; gap:9px; margin:0 0 12px; font-size:14px; font-weight:570 }
+    .colorRow span,.switch span { flex:1; min-width:0 }
+    input[type=color] { display:block; width:50px; height:38px; cursor:pointer; padding:2px; border-radius:6px; border:1px solid #cbc9bf; background:white }
+    .hex { width:94px; min-height:38px; margin:0; font:14px monospace }
+    .hex:invalid { border-color:var(--rust); box-shadow:0 0 0 1px var(--rust) }
+    .switch input { appearance:none; margin:0; width:44px; height:26px; padding:3px; border-radius:30px; background:#918e86; cursor:pointer }
+    .switch input:checked { background:var(--rust) }
+    .switch input:before { content:""; display:block; width:20px; height:20px; background:white; border-radius:50% }
+    .switch input:checked:before { margin-left:auto }
+    .slideHeading { width:56px; height:46px; object-fit:contain; background:#fff; border:1px solid var(--line); border-radius:5px; flex:none }
+    .slideButton { border:1px solid var(--rust); color:var(--rust); width:100%; margin-bottom:16px }
+    #fields>details>summary { font-size:16px }
+    .slide>summary { line-height:1.25 }
+    .sub { margin:14px 0 8px; font-size:14px }
+    .hint { font-weight:400 }
+    #preview { display:flex; flex-direction:column; background:#e8e6df; min-height:0; min-width:0 }
+    iframe { width:100%; min-height:0; flex:1; margin:auto; border:none; background:white }
+    #toggle,#back { display:none }
+    @media (max-width:800px) {
+      header { padding:10px 14px }
+      aside { padding:16px }
+      main { grid-template-columns:100% }
+      .actions { margin-left:0 }
+      button { padding:10px 11px }
+      #toggle,#back { display:block }
+      #preview,.show-preview aside,#width { display:none }
+      .show-preview #preview { display:flex }
+      textarea,select,.hex { font-size:16px }
+    }
+    /* Editor tools stay in the workspace and never appear in the portfolio. */
+    [hidden]{display:none!important}
+    body{font-family:Inter,system-ui,sans-serif}
+    header{background:white;padding:13px 22px;gap:10px;position:relative;z-index:4}
+    h1{font-size:21px;line-height:1.3}
+    h1:before{display:none}
+    #sync{font-size:13px;display:flex;align-items:center;gap:7px;margin-top:3px;color:var(--muted)}
+    #sync:before{content:"";width:7px;height:7px;border-radius:100%;background:#c19340}
+    #sync[data-state=saved]:before{background:#307658}
+    #sync[data-state=error]:before{background:#b54221}
+    .history{display:flex}
+    .history button{border-radius:6px 0 0 6px}
+    .history button+button{margin-left:-1px;border-radius:0 6px 6px 0}
+    .visit,.files>summary{font-size:14px;color:inherit;text-decoration:none;line-height:1.4;padding:10px 12px;font-weight:540;border-radius:6px;cursor:pointer}
+    .visit:hover,.files>summary:hover{background:#f2eee9}
+    .files{position:relative;border:none}
+    .files>summary:after,.files[open]>summary:after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1px 1px 0;transform:translateY(-2px) rotate(45deg)}
+    .files>div{display:grid;position:absolute;right:0;top:calc(100% + 6px);width:213px;background:white;border:1px solid var(--line);border-radius:9px;box-shadow:0 12px 30px #211c1614;padding:6px}
+    .files button{border:0;text-align:left}
+    .alert,#zipStatus:not(:empty){display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff0e6;color:#733310;padding:9px 22px;font-size:14px;order:0;max-width:none}
+    #zipStatus:not(:empty){background:#efeee8;color:var(--ink)}
+    .alert span{flex:1;min-width:min(260px,100%)}
+    .alert button{font-size:13px;padding:6px 10px}
+    .toolbar{display:flex;align-items:center;gap:14px;padding:16px 0;background:var(--canvas);position:sticky;top:0;z-index:2}
+    .toolbar select{margin:0;font-size:16px;font-weight:600;min-width:0}
+    .toolbar label{margin:0;color:var(--muted);white-space:nowrap;flex:none}
+    aside{padding-top:0;scroll-padding-top:80px}
+    #fields>details{border:none}
+    #fields>details>summary{display:none}
+    #fields>details>.body{padding-top:6px}
+    #fields>details>.body>details{padding-left:0;border-left:none}
+    textarea{line-height:1.45}
+    #help{margin:18px 0}
+    .bar h2{font-weight:550;font-size:14px}
+    @media(max-width:930px){
+      header{padding:10px 14px}
+      .actions{gap:5px}
+      .actions button,.visit,.files>summary{font-size:13px;padding:9px 10px}
+    }
+    @media(max-width:800px){
+      .title-area{display:flex;align-items:baseline;justify-content:space-between;gap:8px;width:100%;flex-wrap:wrap}
+      h1{font-size:18px}
+      .actions{display:flex;flex:1}
+      .actions #downloadZip{margin-left:auto}
+      aside{padding-top:0}
+      .files>div{right:0}
+    }
+    @media(max-width:600px){
+      .actions{display:grid;grid-template-columns:auto auto 1fr}
+      .history{grid-row:2;grid-column:1/3}
+      #toggle{grid-area:1/3;justify-self:end}
+      #downloadZip{grid-area:2/3}
+      .files>div{right:auto;left:-82px}
+      .actions button,.visit,.files>summary{font-size:13px;padding:9px 8px}
+      .visit{padding-left:0}
+      .history button{min-width:52px}
+      .alert{max-height:125px;overflow:auto}
+    }
+    #canvas{position:relative;flex:1;min-height:0;overflow:hidden}
+    #canvas iframe{position:absolute;inset:0 auto auto 0;transform-origin:top left}
+    #sizes,.shortcuts{display:flex;gap:3px}
+    #sizes button,.shortcuts button{font-size:13px;padding:7px 9px}
+    .shortcuts{margin:0 0 12px;gap:6px}
+    .shortcuts button{flex:1;padding:8px 4px;white-space:nowrap}
+    .shortcuts button[aria-pressed=true],.shortcuts button[aria-pressed=true]:hover:not(:disabled){background:#f3e7df;border-color:#aa5635;color:#853211}
+    #sectionList details{border-left:none;padding:0}
+    #sectionList summary{font-size:15px;padding:14px 0}
+    #sectionList .is-hidden:not([open]) summary{color:var(--muted)}
+    .gaps{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+    .gaps label{margin:0;min-width:0}
+    .gaps input{width:100%;display:block;margin-top:6px;font:inherit;font-weight:400;padding:10px;border:1px solid #cbc9bf;background:white;border-radius:6px}
+    .gaps input:invalid{border-color:var(--rust)}
+    [data-section=spacing] h2{font-size:16px;margin:4px 0 14px}
+    [data-section=spacing] h2:not(:first-child){border-top:1px solid var(--line);padding-top:20px}
+    #addSection{background:var(--ink);color:white;border-color:var(--ink)}
+    #addSection:hover{background:var(--rust)}
+    @media(max-width:800px){
+      .bar h2{display:none}
+      #sizes{margin-left:auto}
+      #width{display:block}
+    }
+    @media(max-width:370px){
+      .shortcuts button,#sizes button{font-size:12px;padding:7px 3px}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-area">
+      <h1>Main version · Editor</h1>
+      <span id="sync" role="status" data-state="loading">Opening portfolio…</span>
+    </div>
+    <div class="actions">
+      <div class="history">
+        <button type="button" id="undo" title="Undo the last edit" disabled>Undo</button>
+        <button type="button" id="redo" title="Redo the last edit" disabled>Redo</button>
+      </div>
+      <button type="button" id="toggle" aria-controls="preview" aria-expanded="false">Preview</button>
+      <a class="visit" href="index.html" target="_blank" rel="noopener">Open site ↗</a>
+      <details class="files" id="files">
+        <summary>Files</summary>
+        <div>
+          <button id="open" type="button">Import backup</button>
+          <input type="file" hidden id="import" accept=".js,.json">
+          <button type="button" id="save">Download content.js</button>
+          <button type="button" id="restore" class="remove">Restore original site</button>
+        </div>
+      </details>
+      <button type="button" id="downloadZip">Download VS Code ZIP</button>
+    </div>
+  </header>
+  <div class="alert" id="alert" hidden>
+    <span id="problem" role="alert"></span>
+    <button id="retry" type="button">Retry save</button>
+    <button id="reload" type="button">Load latest</button>
+  </div>
+  <div id="zipStatus" aria-live="polite"></div>
+  <main>
+    <aside aria-label="Edit portfolio">
+      <div class="toolbar">
+        <label for="jump">Editing</label>
+        <select id="jump" aria-label="Choose section to edit"></select>
+      </div>
+      <div class="shortcuts" aria-label="Design tools">
+        <button type="button" data-shortcut="layout">Page sections</button>
+        <button type="button" data-shortcut="spacing">Type &amp; margins</button>
+        <button type="button" data-shortcut="theme">Fonts &amp; colors</button>
+      </div>
+      <div id="status" role="status"></div>
+      <div id="fields"></div>
+      <details id="help">
+        <summary>Saving and using VS Code</summary>
+        <p id="storageHint" class="hint"></p>
+        <ol>
+          <li>Choose a section above. Expand an item to edit it, move it or duplicate it. Changes appear in the preview as you type.</li>
+          <li>In Page sections, open a section to adjust its spacing or add another below it. Type &amp; margins controls text size, page width and spacing across the site.</li>
+          <li>Replace a photo or résumé with a file up to 18 MB. Update the photo description and credit.</li>
+          <li>Wait for the saved indicator before closing. Use Undo or Redo to step through edits in this window.</li>
+          <li id="zipGuide">Choose <strong>Download VS Code ZIP</strong> and extract the folder. Open it in VS Code for the full editable website and local preview instructions.</li>
+          <li>Use Files to download a content backup, import one or restore the original version.</li>
+        </ol>
+      </details>
+    </aside>
+    <section id="preview" aria-label="Live preview">
+      <div class="bar">
+        <button type="button" id="back">Edit</button>
+        <h2>Live preview</h2>
+        <div id="sizes" role="group" aria-label="Preview size">
+          <button type="button" data-size="fit" aria-pressed="true">Fit</button>
+          <button type="button" data-size="desktop" aria-pressed="false">Desktop</button>
+          <button type="button" data-size="phone" id="width" aria-pressed="false">Phone</button>
+        </div>
+      </div>
+      <div id="canvas"><iframe title="Portfolio with draft changes" id="site"></iframe></div>
+    </section>
+  </main>
+  <script src="content.js"></script>
+  <script src="layout.js"></script>
+  <script src="studio.js"></script>
+  <script src="package.js"></script>
+  <script>
+  ;(() => {
+  'use strict'
+  const byId = id => document.getElementById(id)
+  const site = byId('site')
+  const original = structuredClone(window.PORTFOLIO)
+  const clone = value => JSON.parse(JSON.stringify(value))
+  const message = text => { byId('status').textContent = text }
+  let data, pending, dirty = false
+  let busy = false
+
+  const store = window.PortfolioStudio
+  const cloud = store.cloud
+  let revision = '', generation = 0, saving = false, blocked = false, ready = false
+  let timer, checkpoint, lastField, lastChange = 0, currentPanel = 'profile'
+  const undo = [], redo = []
+  const panels = [
+    ['profile','Profile & résumé'],['education','Education'],['slideshow','Device slideshow'],
+    ['work','Selected work & projects'],['career','Experience'],['ecl','Microfluidics & ECL'],
+    ['skills','Technical skills'],['methods','Engineering methods'],['publications','Publications'],['patents','Patents'],['awards','Awards'],['contact','Contact & links'],
+    ['labels','Navigation & labels'],['layout','Page sections'],['spacing','Type & margins'],['theme','Fonts & colors']
+  ]
+  const jump = byId('jump')
+  for (const [id,name] of panels) jump.add(new Option(name,id))
+  jump.value = currentPanel
+  function panel() { return document.querySelector('#fields > [data-section="'+currentPanel+'"]') }
+  function showPanel(reset = true) {
+    for (const el of byId('fields').children) {
+      el.hidden = el.dataset.section!==currentPanel
+      if (el.tagName==='DETAILS') el.open=!el.hidden
+    }
+    for(const b of document.querySelectorAll('[data-shortcut]')) b.setAttribute('aria-pressed',String(b.dataset.shortcut===currentPanel))
+    if (reset) document.querySelector('aside').scrollTop=0
+    if (ready) sendPreview([...panel().querySelectorAll('details[data-item][open]')].pop() || panel())
+  }
+  jump.onchange = () => {
+    currentPanel = jump.value
+    lastField = null
+    message('')
+    showPanel()
+  }
+  byId('storageHint').textContent = cloud
+    ? 'Changes save to your private site. Open site shows the saved version. Your site stays private.'
+    : 'Changes save in this browser. Download the ZIP to keep a copy outside the browser or move it to another computer.'
+  function indicator(text,state='waiting') {
+    byId('sync').textContent = text
+    byId('sync').dataset.state = state
+  }
+  function saved() {
+    indicator(cloud ? 'Saved to private site' : 'Saved in this browser','saved')
+    byId('alert').hidden = true
+  }
+  function problem(error) {
+    const code = error?.status
+    blocked = code===409 || !ready
+    const prompt = !ready ? 'Could not load your saved version. Reload to try again.' :
+      code===409 ? 'A newer version was saved elsewhere. Download your changes before loading it.' :
+      code===401 || code===403 ? 'Your session could not save. Download your changes before signing in again.' :
+      code===413 ? 'File too large. Choose a smaller file and try again.' :
+      code===400 || code===415 ? 'Check the fields and uploaded files. The last saved version is unchanged.' :
+      cloud ? 'Save failed. Check your connection and retry, or download a copy before closing.' :
+        'Browser storage is unavailable or full. Download a copy before closing.'
+    indicator(ready?'Changes not saved':'Could not open saved version','error')
+    byId('problem').textContent=prompt
+    byId('alert').hidden=false
+    byId('retry').hidden=blocked
+    byId('reload').hidden=ready && !blocked
+  }
+  async function flush() {
+    clearTimeout(timer)
+    if (!ready || !dirty || saving || blocked) return
+    const version = generation
+    saving = true
+    indicator('Saving…')
+    let ok=false
+    try {
+      revision = await store.save(data,revision)
+      ok = true
+      if (generation===version) { dirty=false; saved() }
+    } catch (err) { problem(err) }
+    finally {
+      saving=false
+      if (dirty && !blocked && (ok || generation!==version)) timer=setTimeout(flush,180)
+    }
+  }
+  function queueSave() {
+    dirty=true
+    generation++
+    clearTimeout(timer)
+    if (blocked) return
+    byId('zipStatus').textContent=''
+    indicator('Saving…')
+    timer=setTimeout(flush,500)
+  }
+  byId('retry').onclick=flush
+  byId('reload').onclick=()=>{
+    if (!dirty || confirm('Discard the changes in this tab and load the saved version?')) {
+      dirty=false
+      location.reload()
+    }
+  }
+  window.addEventListener('online',flush)
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden) flush() })
+
+  // Copy only the records and arrays. The browser can share unchanged media strings.
+  function snapshot(value) {
+    if (Array.isArray(value)) return value.map(snapshot)
+    if (value && typeof value==='object') return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,snapshot(v)]))
+    return value
+  }
+  function historyButtons() {
+    byId('undo').disabled = busy || !undo.length
+    byId('redo').disabled = busy || !redo.length
+  }
+  function remember(source) {
+    const now=Date.now()
+    const typing = source?.matches?.('textarea,input[type="number"],input[type="range"],input[type="color"],input.hex')
+    if (!typing || source!==lastField || now-lastChange>1000) {
+      undo.push(checkpoint)
+      if (undo.length>24) undo.shift()
+    }
+    lastChange=now
+    lastField=source
+    checkpoint=snapshot(data)
+    redo.length=0
+    historyButtons()
+  }
+  function redraw(next,keepOpen=true) {
+    const layoutId = keepOpen && currentPanel==='layout' ? panel().querySelector('[data-layout-id][open]')?.dataset.layoutId : ''
+    const opened = keepOpen ? [...panel().querySelectorAll('details')].map(d=>d.open) : []
+    const aside = document.querySelector('aside')
+    const y=aside.scrollTop
+    data=snapshot(next)
+    draw()
+    showPanel(!keepOpen)
+    if (keepOpen) {
+      panel().querySelectorAll('details').forEach((d,i)=>{ d.open=d.dataset.layoutId ? d.dataset.layoutId===layoutId : !!opened[i] })
+      aside.scrollTop=y
+    }
+    sendPreview([...panel().querySelectorAll('details[open]')].pop() || panel())
+  }
+  function travel(from,to) {
+    if (busy || !from.length) return
+    clearTimeout(pending)
+    lastField=null
+    to.push(checkpoint)
+    checkpoint=from.pop()
+    redraw(checkpoint)
+    message('')
+    historyButtons()
+    queueSave()
+  }
+  byId('undo').onclick=()=>travel(undo,redo)
+  byId('redo').onclick=()=>travel(redo,undo)
+  byId('restore').onclick=()=>{
+    if (!confirm('Restore the original portfolio, including its photos and résumé? This will save automatically. You can undo it in this tab.')) return
+    redraw(original,false)
+    changed(panel(),'Original portfolio restored. Undo is available.')
+  }
+  document.addEventListener('click',event=>{
+    const files=byId('files')
+    if (!files.contains(event.target) || event.target.closest('button')) files.open=false
+  })
+  document.addEventListener('keydown',event=>{if(event.key==='Escape') byId('files').open=false})
+  async function start() {
+    setBusy(true)
+    indicator('Opening portfolio…')
+    try {
+      const initial=await store.read()
+      revision=initial.revision
+      data=clone(initial.data || original)
+      migrate(data)
+      if (!matches(data,original)) throw Error('Unexpected saved format')
+      checkpoint=snapshot(data)
+      draw()
+      site.onload=()=>sendPreview(panel())
+      site.src='index.html'
+      showPanel()
+      ready=true
+      indicator(cloud ? 'Private site · Autosave on' : 'Browser autosave on','saved')
+      setBusy(false)
+      store.subscribe(async()=>{
+        if (dirty || saving || busy || blocked) return
+        const prior=revision
+        try {
+          const state=await store.read(prior)
+          if (!state || prior!==revision || dirty || busy || saving) return
+          const next=state.data || clone(original)
+          migrate(next)
+          if (!matches(next,original)) return
+          revision=state.revision
+          undo.length=redo.length=0
+          checkpoint=snapshot(next)
+          redraw(next)
+          historyButtons()
+          saved()
+        } catch { /* Leave the current session intact during a network interruption. */ }
+      })
+    } catch (err) {
+      if (!cloud && !revision) {
+        // Files opened without a server or in a restricted browser remain editable.
+        data=clone(original)
+        checkpoint=snapshot(data)
+        draw()
+        site.onload=()=>sendPreview(panel())
+        site.src='index.html'
+        showPanel()
+        ready=true
+        setBusy(false)
+      }
+      problem(err)
+    }
+  }
+
+  function element(tag, text, className) {
+    const el = document.createElement(tag)
+    if (text !== undefined) el.textContent = text
+    if (className) el.className = className
+    return el
+  }
+  function button(label, onClick, className) {
+    const el = element('button', label, className)
+    el.type = 'button'
+    el.onclick = onClick
+    return el
+  }
+  function labelFor(key) {
+    const title = key.replace(/[_-]/g,' ').replace(/([a-z])([A-Z])/g,'$1 $2')
+    return title.charAt(0).toUpperCase() + title.slice(1)
+  }
+
+  // A position is sent only for an explicit slide edit or selection.
+  function sendPreview(source) {
+    clearTimeout(pending)
+    const section = source?.closest?.('[data-section]')?.dataset.section || ''
+    const slide = source?.closest?.('[data-slide]')
+    const project = source?.closest?.('[data-project]')
+    const photo = source?.closest?.('[data-photo]')
+    const layoutTarget = source?.closest?.('[data-layout-id]')?.dataset.layoutId
+    const payload = { portfolio:data, section, layoutTarget }
+    if(project) payload.projectIndex = Number(project.dataset.project)
+    if(photo) payload.photoIndex = Number(photo.dataset.photo)
+    if (slide) payload.slideIndex = Number(slide.dataset.slide)
+    const skill = source?.closest?.('[data-skill]')
+    if (skill) payload.skillIndex = Number(skill.dataset.skill)
+    const chapter = source?.closest?.('[data-chapter]')
+    if (chapter) payload.chapterIndex = Number(chapter.dataset.chapter)
+    const target = location.protocol === 'file:' ? '*' : location.origin
+    site.contentWindow.postMessage(payload, target)
+  }
+  function changed(source, detail = '') {
+    document.querySelector('.swatch')?.repaint()
+    message(detail)
+    remember(source)
+    queueSave()
+    clearTimeout(pending)
+    pending = setTimeout(() => sendPreview(source), 140)
+  }
+  function setBusy(state) {
+    busy = state
+    byId('downloadZip').disabled = byId('save').disabled = byId('open').disabled = state
+    byId('fields').inert = state
+    document.querySelector('.shortcuts').inert = state
+    byId('restore').disabled = jump.disabled = state
+    historyButtons()
+  }
+  window.addEventListener('beforeunload', event => {
+    if (!dirty && !busy) return
+    event.preventDefault()
+    event.returnValue = ''
+  })
+  function togglePreview(show) {
+    document.body.classList.toggle('show-preview', show)
+    byId('toggle').setAttribute('aria-expanded',String(show))
+    byId('toggle').textContent = show ? 'Edit' : 'Preview'
+    if (show) sizeFrame()
+    if (show) sendPreview([...panel().querySelectorAll('details[data-item][open]')].pop() || panel())
+  }
+  byId('toggle').onclick = () => togglePreview(!document.body.classList.contains('show-preview'))
+  byId('back').onclick = () => { togglePreview(false); byId('toggle').focus() }
+  // Scale only the preview canvas, leaving the previewed page's CSS untouched.
+  const canvas=byId('canvas')
+  function sizeFrame() {
+    const available=canvas.clientWidth
+    if(!available) return
+    const device=byId('preview').dataset.device
+    const width=device==='desktop'?1440:device==='phone'?Math.min(available,390):available
+    const scale=Math.min(1,available/width)
+    site.style.width=width+'px'
+    site.style.height=Math.ceil(canvas.clientHeight/scale)+'px'
+    site.style.transform='scale('+scale+')'
+    site.style.left=Math.max(0,(available-width)/2)+'px'
+  }
+  function setFrame(device) {
+    byId('preview').dataset.device=device
+    for(const btn of document.querySelectorAll('[data-size]')) btn.setAttribute('aria-pressed',String(btn.dataset.size===device))
+    sizeFrame()
+  }
+  for(const btn of document.querySelectorAll('[data-size]')) btn.onclick=()=>{
+    const doc=site.contentDocument
+    const header=doc?.querySelector('header')?.getBoundingClientRect().bottom
+    const anchor=[...doc?.querySelectorAll('main > :not([hidden]),footer') || []].reverse().find(node=>
+      node.getBoundingClientRect().top<=header+3 && node.getBoundingClientRect().bottom>header)
+    const nearTop=anchor && Math.abs(anchor.getBoundingClientRect().top-header)<5
+    setFrame(btn.dataset.size)
+    if(nearTop) requestAnimationFrame(()=>anchor.scrollIntoView({block:'start',behavior:'instant'}))
+  }
+  new ResizeObserver(sizeFrame).observe(canvas)
+  for(const b of document.querySelectorAll('[data-shortcut]')) b.onclick=()=>openPanel(b.dataset.shortcut)
+  // Show the selected file immediately while the editor saves it.
+  function assetInput(parent, key, onFile) {
+    const pdf = key === 'pdf'
+    const field = element('div', undefined, 'field')
+    const file = element('input')
+    const image = element('img')
+    const name = element('p', undefined, 'file')
+    file.type = 'file'
+    file.hidden = true
+    file.accept = pdf ? 'application/pdf' : 'image/jpeg,image/png,image/webp,image/avif,image/gif'
+    image.className = 'thumb'
+    image.alt = 'Current photo'
+    function update() {
+      const src = parent[key]
+      name.textContent = src.startsWith('data:') ? 'Embedded file' : src
+      image.hidden=!src
+      if (!pdf) pick.textContent=src?'Replace photo':'Add photo'
+      if (!pdf && src) image.src = store.mediaURL(src)
+    }
+    field.append(element('span', pdf ? 'Résumé' : 'Photo'))
+    if (!pdf) field.append(image)
+    const pick = button(pdf ? 'Replace PDF' : 'Replace photo', () => file.click())
+    field.append(name, file, pick)
+    update()
+    file.onchange = async () => {
+      const selected = file.files[0]
+      file.value = ''
+      if (!selected) return
+      if (selected.size > store.maxFile) {
+        alert('Choose a file smaller than 18 MB.')
+        return
+      }
+      if (!file.accept.split(',').includes(selected.type)) {
+        alert(pdf ? 'Please choose a PDF.' : 'Please choose a JPEG, PNG, WebP, AVIF or GIF.')
+        return
+      }
+      setBusy(true)
+      try {
+        const src = await new Promise((resolve, reject) => {
+          const reader = new FileReader()
+          reader.onload = () => resolve(reader.result)
+          reader.onerror = reader.onabort = reject
+          reader.readAsDataURL(selected)
+        })
+        if (!pdf) {
+          const test = new Image()
+          test.src = src
+          await test.decode()
+        } else if (!(await selected.slice(0,5).text()).startsWith('%PDF-')) {
+          throw new Error('Invalid PDF')
+        }
+        // A replacement file has its own description and attribution.
+        const wasRender = !pdf && (/^(?:\.\/)?assets\/(?:studio|daylight)-.*\.webp$/i.test(parent.src) ||
+          /^Design by Abhishek Kumar$/i.test(parent.credit || ''))
+        parent[key] = src
+        onFile?.()
+        if (wasRender) {
+          field.parentElement.querySelector('[data-lighting]')?.remove()
+          parent.alt = ''
+          parent.credit = ''
+          for (const input of field.parentElement.querySelectorAll('textarea[data-photo-field]')) {
+            input.value = ''
+            input.placeholder = input.dataset.photoField === 'alt'
+              ? 'Describe the new image' : 'Add the photographer or source'
+          }
+          const note = element('p','Add a description and credit for your new image below.','hint')
+          note.setAttribute('role','status')
+          field.append(note)
+        }
+        update()
+        name.textContent = selected.name
+        updateSummary(pick)
+        if (wasRender) refreshFigures()
+        changed(pick)
+      } catch {
+        alert('The browser could not read that file. Your previous file is unchanged.')
+      } finally { setBusy(false) }
+    }
+    return field
+  }
+
+  function section(title) {
+    const group = element('details')
+    const head = element('summary',title)
+    const body = element('div', undefined, 'body')
+    group.append(head, body)
+    return { group, head, body }
+  }
+
+  const fonts = ['Inter','Space Grotesk','Manrope','Georgia','System']
+  const themeDefaults = {
+    headingFont:'Inter', bodyFont:'Inter', headingColor:'#181918',
+    textColor:'#575955', accentColor:'#ff713d', backgroundColor:'#faf9f6'
+  }
+  const slideDefaults = {
+    headingFont:'Use theme', bodyFont:'Use theme', headingColor:'#20211f',
+    textColor:'#50534e', accentColor:'#bc4723', backgroundColor:'#f7f6f2'
+  }
+  const styleKeys = Object.keys(themeDefaults)
+  function slideStyleDefaults(src) {
+    if (/^assets\/studio-/.test(src)) return {...slideDefaults,headingColor:'#ffffff',
+      textColor:'#d3d4d2',accentColor:'#ff713d',backgroundColor:'#111212'}
+    return slideDefaults
+  }
+  const colorLabels = {
+    headingColor:'Headings', textColor:'Body text', accentColor:'Accent', backgroundColor:'Background'
+  }
+  const labels = {
+    slideshow:'Slideshow', theme:'Theme', work:'Work', labels:'Navigation and labels',
+    ecl:'Microfluidics & ECL', eyebrow:'Section label', note:'Additional skills note (optional)', groups:'Skill groups', distinctionHeading:'Distinctions heading',
+    alt:'Photo description (alt text)', action:'Button text', url:'Link URL', intro:'Introduction'
+  }
+  const hint = text => element('p', text, 'hint')
+  const slides = () => data.slideshow.slides
+  const projects = () => data.work.projects
+  const skills = () => data.skills?.groups || []
+  const chapters = () => data.ecl?.chapters || []
+  const roles = () => data.career?.roles || []
+  const degrees = () => data.education?.degrees || []
+  const degreeLabels = {title:'Degree title',school:'School or university',year:'Year',focus:'Focus or specialization'}
+  const figureEntries = () => [...skills(),...chapters()]
+  const diagramChoices = ['Chip','Reader','Phone','Array','Photo']
+
+  function itemTitle(item, index) {
+    const title = typeof item === 'string' ? item : item.headline || item.title || item.name || item.label || item.alt || item.heading
+    return (index + 1) + '. ' + (typeof title === 'string' && title.trim() ? title.trim().replace(/\s+/g,' ').slice(0,65) : 'Untitled')
+  }
+  function updateSummary(node) {
+    node.closest('[data-item]')?.refreshLabel()
+  }
+  function selectInput(title, choices, value, onChange) {
+    const label = element('label',title)
+    const select = element('select')
+    for (const choice of choices) {
+      const option = element('option',choice === 'Manrope' ? 'Manrope Bold' : choice)
+      option.value = choice
+      select.append(option)
+    }
+    select.value = value
+    select.onchange = () => {
+      onChange(select.value)
+      changed(select)
+    }
+    label.append(select)
+    return label
+  }
+  function normalizeFigure(skill,work) {
+    const gallery = work.find(project => project.id === skill.projectId)?.images || []
+    const index = Number(skill.figure)
+    skill.figure = Number.isInteger(index) && index >= 1 && index <= gallery.length ? String(index) : '1'
+    return gallery
+  }
+  function refreshFigures() {
+    for (const select of document.querySelectorAll('select[data-figure]')) {
+      const skill = select.linkedItem
+      const photos = normalizeFigure(skill,projects())
+      select.replaceChildren()
+      select.disabled = photos.length === 0
+      if (select.disabled) {
+        const empty = element('option','Choose a case study first')
+        empty.value = '1'
+        select.append(empty)
+      }
+      photos.forEach((photo,index) => {
+        const option = element('option',(index+1) + '. ' + (photo.alt.trim() || 'Untitled image'))
+        option.value = String(index+1)
+        select.append(option)
+      })
+      select.value = skill.figure
+    }
+  }
+  function figureInput(skill) {
+    const field = selectInput('Preview image',[],skill.figure,value => { skill.figure = value })
+    const select = field.querySelector('select')
+    select.dataset.figure = ''
+    select.linkedItem = skill
+    return field
+  }
+  function refreshProjects() {
+    for (const select of document.querySelectorAll('select[data-project]')) {
+      select.replaceChildren()
+      if (select.dataset.project === 'optional') {
+        const noLink = element('option','No link')
+        noLink.value = ''
+        select.append(noLink)
+      }
+      for (const [i,project] of projects().entries()) {
+        const option = element('option', (i+1) + '. ' + (project.name.trim() || 'Untitled project'))
+        option.value = project.id
+        select.append(option)
+      }
+      select.value = select.linkedItem.projectId
+    }
+    refreshFigures()
+  }
+  function projectInput(item,optional = false) {
+    const field = selectInput(optional ? 'Linked case study (optional)' : 'Linked case study',[],item.projectId, value => {
+      if (value === item.projectId) return
+      item.projectId = value
+      if (optional && figureEntries().includes(item)) {
+        item.figure = '1'
+        refreshFigures()
+      }
+    })
+    const select = field.querySelector('select')
+    select.dataset.project = optional ? 'optional' : 'required'
+    select.linkedItem = item
+    return field
+  }
+  function switchInput(name, parent, key, callback) {
+    const label = element('label',undefined,'switch')
+    const input = element('input')
+    input.type = 'checkbox'
+    input.setAttribute('role','switch')
+    input.checked = parent[key] === 'On'
+    input.onchange = () => {
+      parent[key] = input.checked ? 'On' : 'Off'
+      callback?.(input.checked)
+      changed(input)
+    }
+    label.append(element('span',name),input)
+    return label
+  }
+  function slider(title,parent,key,min,max,step,unit) {
+    const label = element('label',title)
+    const input = element('input')
+    const reading = element('span',parent[key]+unit,'reading')
+    input.type = 'range'
+    input.min = min
+    input.max = max
+    input.step = step
+    input.value = parent[key]
+    input.oninput = () => {
+      parent[key] = input.value
+      reading.textContent = input.value + unit
+      changed(input)
+    }
+    label.append(reading,input)
+    return label
+  }
+  function colorInput(parent, key) {
+    const title = colorLabels[key]
+    const row = element('div',undefined,'colorRow')
+    const picker = element('input')
+    const hex = element('input',undefined,'hex')
+    picker.type = 'color'
+    hex.type = 'text'
+    hex.spellcheck = false
+    hex.pattern = '#?[0-9a-fA-F]{6}'
+    hex.maxLength = 7
+    hex.title = 'Six hexadecimal digits, for example #ff713d'
+    picker.setAttribute('aria-label',title+' color')
+    hex.setAttribute('aria-label',title+' hex code')
+    picker.value = hex.value = parent[key]
+    picker.oninput = () => {
+      parent[key] = hex.value = picker.value
+      changed(picker)
+    }
+    hex.oninput = () => {
+      if (!hex.validity.valid || !hex.value) return
+      parent[key] = picker.value = '#' + hex.value.replace('#','').toLowerCase()
+      changed(hex)
+    }
+    hex.onblur = () => { hex.value = parent[key] }
+    row.append(element('span',title),picker,hex)
+    return row
+  }
+  function stylePanel(target, slide) {
+    const box = element('div')
+    const choices = slide ? ['Use theme',...fonts] : fonts
+    function build() {
+      box.replaceChildren()
+      for (const key of ['headingFont','bodyFont']) {
+        box.append(selectInput(labelFor(key),choices,target[key], value => { target[key] = value }))
+      }
+      for (const key of Object.keys(colorLabels)) box.append(colorInput(target,key))
+      const actions = element('div',undefined,'row')
+      actions.append(button('Reset styles',() => {
+        if (!confirm('Reset these fonts and colors to their defaults?')) return
+        Object.assign(target,slide ? slideStyleDefaults(target.image.src) : themeDefaults)
+        build()
+        changed(box)
+      }))
+      if (slide) {
+        actions.append(button('Apply to all slides',() => {
+          if (!confirm('Use these fonts and colors for every slide?')) return
+          for (const other of slides()) {
+            for (const key of styleKeys) other[key] = target[key]
+          }
+          document.querySelectorAll('[data-slide] .slideStyles').forEach(panel => panel.refreshStyles())
+          changed(box)
+        }))
+        box.className = 'slideStyles'
+        box.refreshStyles = build
+      }
+      box.append(actions)
+    }
+    build()
+    return box
+  }
+
+  function slideFields(slide, body) {
+    const show = button('Preview this slide',() => {
+      if (matchMedia('(max-width:800px)').matches) togglePreview(true)
+      sendPreview(show)
+    },'slideButton')
+    body.append(show,projectInput(slide))
+    body.append(field(slide,'headline','Headline'),hint('Press Enter for a new line.'))
+    for (const key of ['intro','action']) body.append(field(slide,key,labels[key]))
+
+    const photo = element('div')
+    function matchPalette(oldSrc) {
+      const defaults=slideStyleDefaults(oldSrc)
+      if(!Object.keys(colorLabels).every(k=>slide[k]===defaults[k])) return
+      const palette=slideStyleDefaults(slide.image.src)
+      for(const k of Object.keys(colorLabels)) slide[k]=palette[k]
+      style.body.querySelector('.slideStyles').refreshStyles()
+    }
+    function drawPhoto() {
+      const useCover = button('Copy linked project cover',() => {
+        const project = projects().find(item => item.id === slide.projectId)
+        if (!project || !confirm('Replace this slide photo and its credit with the linked project cover?')) return
+        const oldSrc=slide.image.src
+        slide.image = clone(project.images[0])
+        matchPalette(oldSrc)
+        drawPhoto()
+        updateSummary(photo)
+        changed(photo)
+      })
+      const actions = element('div',undefined,'row')
+      actions.append(useCover)
+      // Only bundled pairs share the same camera view and hotspot positions.
+      const pair = slide.image.src.match(/^assets\/(daylight|studio)-(handheld|watch|phone|bedside)\.webp$/)
+      if (pair) {
+        const next = pair[1]==='studio' ? 'daylight' : 'studio'
+        const lighting=button(next==='daylight' ? 'Use daylight cover' : 'Use dark cover',()=>{
+          const oldSrc=slide.image.src
+          slide.image.src='assets/'+next+'-'+pair[2]+'.webp'
+          matchPalette(oldSrc)
+          drawPhoto()
+          updateSummary(photo)
+          changed(photo)
+        })
+        lighting.dataset.lighting=''
+        actions.append(lighting)
+      }
+      photo.replaceChildren(assetInput(slide.image,'src'),actions)
+      fields(slide.image,photo,['alt','credit'])
+    }
+    drawPhoto()
+    body.append(photo)
+    const style = section('Slide fonts and colors')
+    style.body.append(stylePanel(slide,true))
+    body.append(style.group)
+    const dots = section('Component positions')
+    list(slide.points,dots.body)
+    dots.group.hidden = slide.showPoints !== 'On'
+    body.append(switchInput('Show component labels',slide,'showPoints',on => {
+      dots.group.hidden = !on
+      if (on) dots.group.open = true
+    }),dots.group)
+  }
+  function nextProjectId(items) {
+    const ids = new Set(items.map(item => item.id))
+    let i = 1
+    while (ids.has('p'+i)) i++
+    return 'p'+i
+  }
+  function list(items, container, focusAt) {
+    const isSlides = items === slides()
+    const isProjects = items === projects()
+    const isSkills = items === skills()
+    const isChapters = items === chapters()
+    const owner = projects().find(project => project.images === items)
+    const previousOrder = owner ? items.slice() : null
+    const isPoints = slides().some(slide => slide.points === items)
+    container.replaceChildren()
+    if (isPoints) {
+      container.append(hint('X measures from the left edge and Y from the top. Both are percentages of the slide photo.'))
+    }
+    if (items[0]?.src) {
+      container.append(hint('The first image is this project’s cover. Each slide has its own editable photo.'))
+    }
+    function refresh(next) {
+      if (owner) {
+        // Keep skills and chapters linked to the same photo through gallery changes.
+        for (const entry of figureEntries().filter(group => group.projectId === owner.id)) {
+          const image = previousOrder[Number(entry.figure)-1]
+          entry.figure = String(Math.max(1,items.indexOf(image)+1))
+        }
+        refreshFigures()
+      }
+      list(items,container,next)
+      if (isProjects || isSlides || isSkills || isChapters || items === roles()) refreshProjects()
+      changed(container.querySelector('[data-item][open]') || container)
+    }
+    if (isPoints && items.length === 0) {
+      container.append(button('Add component',() => {
+        items.push({title:'New component',description:'',x:'50',y:'50'})
+        refresh(0)
+      }))
+    }
+    if (isSlides) {
+      const addSlide = button('Add slide',() => {
+        const project = projects().find(p => !slides().some(s => s.projectId === p.id)) || projects()[0]
+        items.push({...slideDefaults,projectId:project.id,headline:project.name,
+          intro:project.summary,action:items[0].action,image:clone(project.images[0]),
+          points:[],showPoints:'Off'})
+        refresh(items.length-1)
+      },'slideButton')
+      container.append(addSlide)
+    }
+    items.forEach((item,index) => {
+      const { group, head, body } = section('')
+      group.dataset.item = ''
+      const name = element('span')
+      const thumbnail = isSlides ? element('img',undefined,'slideHeading') : null
+      if (thumbnail) {
+        thumbnail.alt = ''
+        head.append(thumbnail)
+      }
+      head.append(name)
+      group.refreshLabel = () => {
+        name.textContent = itemTitle(items[index],index)
+        if (thumbnail && thumbnail.getAttribute('src') !== store.mediaURL(item.image.src)) thumbnail.src = store.mediaURL(item.image.src)
+      }
+      group.refreshLabel()
+      if (isSlides || isSkills || isChapters || isProjects || owner) {
+        if (isProjects) group.dataset.project = index
+        else if (owner) group.dataset.photo = index
+        else if (isSlides) {
+          group.dataset.slide = index
+          group.className = 'slide'
+        } else if (isSkills) group.dataset.skill = index
+        else group.dataset.chapter = index
+        group.ontoggle = () => {
+          if (group.open && group.isConnected) {
+            clearTimeout(pending)
+            sendPreview(group)
+          } else if (group.isConnected && !group.open && (owner || isProjects)) {
+            sendPreview(container)
+          }
+        }
+      }
+      function move(to) {
+        items.splice(to,0,...items.splice(index,1))
+        refresh(to)
+      }
+      const actions = element('div',undefined,'row')
+      const up = button('Move up', () => move(index-1))
+      const down = button('Down', () => move(index+1))
+      const add = button('Duplicate', () => {
+        const copy = clone(items[index])
+        if (isProjects) {
+          copy.id = nextProjectId(items)
+          copy.name += ' (copy)'
+        }
+        items.splice(index+1,0,copy)
+        refresh(index+1)
+      })
+      const remove = button('Remove', () => {
+        const links = isProjects ? slides().filter(slide => slide.projectId === item.id) : []
+        const linkedSkills = isProjects ? skills().filter(skill => skill.projectId === item.id) : []
+        const linkedChapters = isProjects ? chapters().filter(chapter => chapter.projectId === item.id) : []
+        const linkedRoles = isProjects ? roles().filter(role => role.projectId === item.id) : []
+        const replacement = isProjects && items.find(other => other !== item)
+        const warning = links.length ? '\n\n' + links.length + ' linked slide(s) will now open “' + replacement.name + '”. Their text and photos will stay the same.' : ''
+        const skillWarning = linkedSkills.length ? '\n\n' + linkedSkills.length + ' skill group(s) will lose this link. Select a new case study under Skills if needed.' : ''
+        const chapterWarning = linkedChapters.length ? '\n\n' + linkedChapters.length + ' ECL chapter(s) will lose the project link and preview photo. Choose a new case study under Microfluidics & ECL.' : ''
+        const roleWarning = linkedRoles.length ? '\n\n' + linkedRoles.length + ' career role(s) will lose this project link. You can choose another under Career.' : ''
+        if (!confirm('Remove “' + head.textContent + '” from this draft?' + warning + skillWarning + chapterWarning + roleWarning)) return
+        for (const slide of links) slide.projectId = replacement.id
+        for (const entry of [...linkedSkills,...linkedChapters,...linkedRoles]) entry.projectId = ''
+        items.splice(index,1)
+        refresh(Math.min(index,items.length-1))
+      },'remove')
+      up.disabled = index === 0
+      down.disabled = index === items.length-1
+      remove.disabled = items.length === 1 && !isPoints
+      if (remove.disabled) remove.title = 'Keep at least one item in this list.'
+      actions.append(up,down,add,remove)
+      body.append(actions)
+      if (isSlides) slideFields(item,body)
+      else if (typeof item === 'string') body.append(field(items,index,'Text'))
+      else fields(item,body)
+      container.append(group)
+      if (focusAt === index) {
+        group.open = true
+        head.focus({ preventScroll:true })
+        head.scrollIntoView({ block:'nearest' })
+      }
+    })
+  }
+  // Layout controls edit the same draft as the content fields.
+  function openPanel(id) {
+    jump.value=id
+    jump.onchange()
+  }
+  function typePanel() {
+    const {group,body}=section('Type & margins')
+    group.dataset.section='spacing'
+    const settings=data.layout
+    const controls=element('div')
+    function paint() {
+      const range=(title,key,unit,target='about')=>{
+        const control=slider(title,settings,key,...PortfolioLayout.limits[key],unit)
+        const input=control.querySelector('input')
+        control.dataset.layoutId=target
+        input.setAttribute('aria-label',title)
+        if(key==='tracking') {
+          const display=()=>{
+            const reading=(Number(input.value)/10)+'%'
+            control.querySelector('.reading').textContent=reading
+            input.setAttribute('aria-valuetext',reading)
+          }
+          input.addEventListener('input',display)
+          display()
+        }
+        if(['mobileMargin','margin','width'].includes(key)) {
+          input.addEventListener('input',()=>setFrame(key==='mobileMargin'?'phone':'desktop'))
+        }
+        return control
+      }
+      const weight=selectInput('Heading weight',['Regular','Bold'],settings.headingWeight==='700'?'Bold':'Regular',label=>{
+        settings.headingWeight=label==='Bold'?'700':'400'
+      })
+      weight.dataset.layoutId='about'
+      controls.replaceChildren(
+        element('h2','Typography','sub'),
+        range('Base font size','bodySize',' px'),range('Headings','headingScale','%'),
+        range('Slideshow headline','heroScale','%','top'),weight,
+        range('Paragraph line height','lineHeight','%'),range('Letter spacing','tracking',''),
+        element('h2','Margins & spacing','sub'),
+        hint('Margins apply on each side. The small-screen setting applies up to 1000 px. Wider screens also respect the content width.'),
+        range('Desktop side margins','margin','%'),range('Small-screen side margins','mobileMargin','%'),
+        range('Maximum content width','width',' px'),range('Section spacing','spacing','%'),
+        hint('For precise space above or below one section, open Page sections.'),
+        button('Reset type & margins',()=>{
+          const {sections,...base}=PortfolioLayout.defaults()
+          Object.assign(settings,base)
+          paint()
+          changed(group,'Restored the default sizes and spacing. Individual section settings are unchanged.')
+          document.querySelector('aside').scrollTop=0
+        })
+      )
+    }
+    paint()
+    body.append(controls)
+    return group
+  }
+  function gapInput(entry,side) {
+    const label=element('label',side==='top'?'Above (px)':'Below (px)')
+    const input=element('input')
+    input.type='number'
+    input.min=0
+    input.max=180
+    input.step=1
+    input.placeholder='Auto'
+    input.value=entry[side]==='auto'?'':entry[side]
+    input.oninput=()=>{
+      if(!input.validity.valid) return
+      entry[side]=input.value===''?'auto':String(input.valueAsNumber)
+      changed(input)
+    }
+    input.onblur=()=>{
+      if(!input.validity.valid) {
+        input.value=entry[side]==='auto'?'':entry[side]
+        message('Use a whole number between 0 and 180. Your last valid spacing is still applied.')
+      }
+    }
+    label.append(input)
+    return label
+  }
+  function extraFields(entry,body) {
+    const photoArea=element('div')
+    const picture=entry.images[0] || {src:'',alt:'',credit:''}
+    const info=element('div')
+    info.hidden=!picture.src
+    const uploader=assetInput(picture,'src',()=>{
+      entry.images=[picture]
+      info.hidden=false
+    })
+    const removePhoto=button('Remove photo',()=>{
+      entry.images=[]
+      picture.src=picture.alt=picture.credit=''
+      drawSections(entry.id)
+      changed(panel().querySelector('[data-layout-id="'+entry.id+'"]'),'Photo removed. You can undo this change.')
+    },'remove')
+    info.append(field(picture,'alt','Image description'),field(picture,'credit','Photo credit (optional)'),removePhoto)
+    photoArea.append(uploader,info)
+    const copy=field(entry,'body','Text')
+    copy.querySelector('textarea').rows=4
+    const textHint=element('p',undefined,'hint')
+    const select=selectInput('Layout',PortfolioLayout.formats,entry.format,value=>{
+      entry.format=value
+      update()
+    })
+    function update() {
+      photoArea.hidden=!entry.format.startsWith('Photo')
+      textHint.textContent=entry.format==='List' ? 'Write one list item per line.' :
+        photoArea.hidden && picture.src ? 'Your photo is kept for the photo layouts.' : 'Use a blank line to separate paragraphs.'
+    }
+    update()
+    const url=field(entry,'url','Link address (https://…)')
+    const action=field(entry,'action','Link text (optional)')
+    const check=element('p',undefined,'hint')
+    function checkLink(){
+      const valid=/^https:\/\/[^\s]+$/i.test(entry.url.trim())
+      check.textContent=(entry.action.trim() || entry.url.trim()) && (!valid || !entry.action.trim())
+        ? 'Add link text and an address beginning with https:// to show the link.' : ''
+      check.hidden=!check.textContent
+    }
+    checkLink()
+    for(const node of [url,action]) node.addEventListener('input',checkLink)
+    body.append(field(entry,'heading','Section title'),select,field(entry,'eyebrow','Small heading (optional)'),
+      copy,textHint,photoArea,action,url,check)
+  }
+  function drawSections(focusId,selectTitle=false) {
+    const holder=byId('sectionList')
+    const sections=data.layout.sections
+    const full=sections.length>=36
+    const add=byId('addSection')
+    const newId=()=>{
+      let n=1
+      while(sections.some(s=>s.id==='extra-'+n)) n++
+      return 'extra-'+n
+    }
+    function refresh(id,detail='',editTitle=false) {
+      drawSections(id,editTitle)
+      changed(holder.querySelector('[data-layout-id="'+id+'"]') || holder,detail)
+    }
+    add.disabled=full
+    add.textContent=full ? '27 custom sections added' : '+ Add section'
+    add.onclick=()=>{
+      if(full) return
+      const entry={id:newId(),show:'On',top:'auto',bottom:'auto',heading:'New section',eyebrow:'',
+        format:'Text',body:'',action:'',url:'',images:[]}
+      const selected=holder.querySelector('[data-layout-id][open]')?.dataset.layoutId
+      const at=selected ? sections.findIndex(s=>s.id===selected)+1 : sections.length
+      sections.splice(at,0,entry)
+      refresh(entry.id,'',true)
+    }
+    holder.replaceChildren()
+    sections.forEach((entry,index)=>{
+      const {group,head,body}=section('')
+      group.dataset.layoutId=entry.id
+      group.dataset.item=''
+      group.name='page-section'
+      group.refreshLabel=()=>{
+        const title=PortfolioLayout.names[entry.id] || entry.heading.trim().replace(/\s+/g,' ').slice(0,60) || 'Untitled'
+        head.textContent=(index+1)+'. '+title+(entry.show==='Off'?' · Hidden':'')
+        group.classList.toggle('is-hidden',entry.show==='Off')
+      }
+      group.refreshLabel()
+      group.ontoggle=()=>{
+        if(group.open && group.isConnected && currentPanel==='layout') sendPreview(group)
+      }
+      const row=element('div',undefined,'row')
+      function move(to) {
+        if(to<0 || to>=sections.length) return
+        sections.splice(index,1)
+        sections.splice(to,0,entry)
+        refresh(entry.id)
+      }
+      const up=button('Move up',()=>move(index-1))
+      const down=button('Move down',()=>move(index+1))
+      up.disabled=index===0
+      down.disabled=index===sections.length-1
+      row.append(up,down)
+      body.append(switchInput('Show on page',entry,'show',group.refreshLabel),row)
+      if(PortfolioLayout.isExtra(entry.id)) {
+        const duplicate=button('Duplicate',()=>{
+          if(full) return
+          const copy=snapshot(entry)
+          copy.id=newId()
+          sections.splice(index+1,0,copy)
+          refresh(copy.id,'',true)
+        })
+        duplicate.disabled=full
+        row.append(duplicate)
+        extraFields(entry,body)
+      } else {
+        row.append(button('Edit content',()=>openPanel(entry.id==='about'?'profile':entry.id)))
+        if(entry.id==='about') row.append(button('Edit education',()=>openPanel('education')))
+      }
+      const gaps=element('div',undefined,'gaps')
+      gaps.append(gapInput(entry,'top'),gapInput(entry,'bottom'))
+      body.append(element('h2','Section spacing','sub'),gaps,hint('Enter 0–180 px. Clear either value to use automatic spacing.'))
+      if(PortfolioLayout.isExtra(entry.id)) {
+        body.append(button('Remove section',()=>{
+          sections.splice(index,1)
+          refresh(sections[index]?.id || sections[index-1]?.id,'Section removed. Undo will bring it back.')
+        },'remove'))
+      }
+      holder.append(group)
+      if(entry.id===focusId) group.open=true
+    })
+    const active=holder.querySelector('[open]')
+    if(active) {
+      const control=selectTitle ? active.querySelector('textarea') : active.querySelector('summary')
+      control.focus({preventScroll:true})
+      control.select?.()
+      active.scrollIntoView({block:'start',behavior:'instant'})
+    }
+  }
+  function sectionsPanel(body) {
+    const add=button('+ Add section',()=>{},'slideButton')
+    add.id='addSection'
+    const holder=element('div')
+    holder.id='sectionList'
+    body.append(hint('Open a section to edit its position, visibility or spacing. New sections go after the open one, or at the end before Contact.'),add,holder,
+      hint('The slideshow stays at the top and Contact stays last. The site opens at your profile while it’s visible.'))
+  }
+
+  function field(parent,key,title) {
+    const value = parent[key]
+    if (typeof value === 'string') {
+      if (key === 'src' || key === 'pdf') return assetInput(parent,key)
+      if (key === 'projectId' && (figureEntries().includes(parent) || roles().includes(parent))) return projectInput(parent,true)
+      if (key === 'figure' && figureEntries().includes(parent)) return figureInput(parent)
+      if (key === 'diagram' && chapters().includes(parent)) {
+        // Keep the retired drawing available only in chapters imported with it.
+        const choices = diagramChoices.filter(kind => kind !== 'Phone' || kind === value)
+        return selectInput('Diagram',choices,value,choice => { parent.diagram = choice })
+      }
+      if (key === 'x' || key === 'y') return slider(key === 'x' ? 'X · From left' : 'Y · From top',parent,key,5,95,0.1,'%')
+      if (parent === data.profile && key === 'education') title = 'Extra education text in About (optional)'
+      if (degrees().includes(parent)) title = degreeLabels[key] || title
+      if (roles().includes(parent) && key === 'title') title = 'Role title'
+      const label = element('label',title)
+      const input = element('textarea')
+      if (key === 'alt' || key === 'credit') input.dataset.photoField = key
+      input.rows = key === 'headline' ? 2 : Math.min(8,Math.max(1,Math.ceil(value.length / 36)))
+      input.value = value
+      input.oninput = () => {
+        parent[key] = input.value
+        if (key === 'name' && projects().includes(parent)) refreshProjects()
+        if (key === 'alt' && projects().some(project => project.images.includes(parent))) refreshFigures()
+        if (['title','name','headline','alt','heading'].includes(key)) updateSummary(input)
+        changed(input)
+      }
+      label.append(input)
+      return label
+    }
+    const { group,body } = section(title)
+    if (key === 'layout') sectionsPanel(body)
+    else if (key === 'slideshow') {
+      body.append(hint('Open a slide to edit its photo, headline, fonts and colors. Move it to the top to show it first. The preview starts paused so you can edit.'))
+      body.append(switchInput('Autoplay',value,'autoplay'),slider('Time per slide',value,'seconds',4,30,1,' s'))
+      const holder = element('div')
+      body.append(holder)
+      list(value.slides,holder)
+    } else if (key === 'theme') {
+      const sample = element('div',undefined,'swatch')
+      const heading = element('div')
+      const fieldName = element('span')
+      sample.append(heading,fieldName)
+      const demoFont = font => font==='System' ? 'system-ui,sans-serif' : font+',sans-serif'
+      function paint() {
+        heading.textContent = data.profile.name
+        fieldName.textContent = data.profile.field
+        heading.style.fontFamily = demoFont(value.headingFont)
+        heading.style.color = value.headingColor
+        sample.style.fontFamily = demoFont(value.bodyFont)
+        sample.style.color = value.textColor
+        sample.style.backgroundColor = value.backgroundColor
+        sample.style.setProperty('--sample-accent',value.accentColor)
+      }
+      body.append(hint('Set the fonts and colors for your page sections. Slides use these fonts by default and have their own colors.'),sample,stylePanel(value,false))
+      group.ontoggle = paint
+      sample.repaint = paint
+      paint()
+    } else if (value === data.skills || value === data.career || value === data.ecl || value === data.profile || value === data.education || value === data.work || value === data.methods) {
+      if (value === data.ecl) body.append(hint('Open a chapter to edit its text and diagram. To show a photo instead, choose Photo, then select a linked case study and preview image.'))
+      else if (value === data.skills) body.append(hint('Choose a case study and preview image for each group. Choose No link to show the example by itself.'))
+      else if (value === data.education) body.append(hint('Open a degree to edit it. Use Duplicate to add another degree and Move up to change the order.'))
+      else if (value === data.career) body.append(hint('Each role can link to a case study. Choose No link to list a role by itself. Duplicate a role or distinction to add another.'))
+      else if (value === data.work) body.append(hint('The first three projects appear in Selected work. Move a project up or down to change the selection. All projects opens the full gallery and filters.'))
+      else if (value === data.methods) body.append(hint('Visitors can expand each example in Engineering methods.'))
+      fields(value,body)
+      group.ontoggle = () => {
+        if (group.open && group.isConnected) sendPreview(group)
+      }
+    } else if (Array.isArray(value)) list(value,body)
+    else fields(value,body)
+    return group
+  }
+  function fields(object,container,keys = Object.keys(object)) {
+    for (const key of keys) {
+      if (key === 'id') continue
+      const control = field(object,key,labels[key] || labelFor(key))
+      if (object === data) {
+        control.dataset.section = key
+        control.hidden = key!==currentPanel
+        control.open = !control.hidden
+      }
+      container.append(control)
+    }
+  }
+  function draw() {
+    byId('fields').replaceChildren()
+    fields(data,byId('fields'),Object.keys(original))
+    byId('fields').append(typePanel())
+    drawSections()
+    refreshProjects()
+  }
+
+
+
+  // Refresh only the stock captions supplied with earlier portfolio exports.
+  function refreshStockCaption(photo) {
+    if (!photo || !/^assets\//.test(photo.src)) return
+    if (/^assets\/studio-/.test(photo.src) && photo.credit?.endsWith(' · Based on Abhishek Kumar’s design')) {
+      photo.credit = 'Design by Abhishek Kumar'
+      const alt = photo.alt || ''
+      if (alt && !alt.startsWith('Illustration of ')) photo.alt = 'Illustration of a ' + alt[0].toLowerCase() + alt.slice(1)
+    } else if (/^Abhishek Kumar · .+, 2025 · (Fig\.|Slide) [\d.]+$/.test(photo.credit) ||
+               photo.credit === 'Abhishek Kumar · PhD research, BITS Pilani') {
+      photo.credit = 'Abhishek Kumar'
+    } else if (photo.credit === 'Phoenix Children’s Research Institute · Research symposium poster') {
+      photo.credit = 'Phoenix Children’s Research Institute'
+    }
+  }
+
+  // Convert a single-feature export without losing its copy, callouts or cover.
+  function migrate(draft) {
+    if (!Object.hasOwn(draft,'layout')) draft.layout=PortfolioLayout.defaults()
+    const work = draft.work.projects
+    // Match legacy projects before generating IDs. A reordered old draft
+    // must not attach a skill to whichever project happens to be first.
+    const savedIds = new Set(work.map(project => project.id).filter(Boolean))
+    const ids = new Set()
+    for (const [index,project] of work.entries()) {
+      if (!project.id || ids.has(project.id)) {
+        const defaultId = 'p'+(index+1)
+        project.id = work.some(item => item.id === defaultId) ? nextProjectId(work) : defaultId
+      }
+      ids.add(project.id)
+    }
+    function matchOriginalProject(entry) {
+      if (savedIds.has(entry.projectId)) return
+      const reference = original.work.projects.find(project => project.id === entry.projectId)
+      const matching = work.filter(project => reference && project.name === reference.name)
+      entry.projectId = matching.length === 1 ? matching[0].id : ''
+    }
+    if (!draft.ecl && original.ecl) {
+      draft.ecl = clone(original.ecl)
+      draft.ecl.chapters.forEach(matchOriginalProject)
+    }
+    if (draft.ecl) {
+      draft.labels.ecl ??= original.labels.ecl ?? 'Microfluidics'
+      for (const chapter of draft.ecl.chapters) {
+        if (!ids.has(chapter.projectId)) chapter.projectId = ''
+        normalizeFigure(chapter,work)
+      }
+    }
+    // Earlier versions had one freeform skills line under Profile.
+    if (!draft.skills && original.skills) {
+      draft.skills = clone(original.skills)
+      draft.skills.note = ''
+      draft.skills.groups.forEach(matchOriginalProject)
+      if (draft.labels.skills === 'Tools & processes') draft.labels.skills = 'Skills'
+    }
+    if (draft.skills) {
+      const oldText = draft.profile.skills
+      const oldDefault = 'SolidWorks, Inventor, Creo, NX, ANSYS, COMSOL, CNC machining and additive manufacturing.'
+      if (oldText && oldText !== oldDefault && !draft.skills.note) draft.skills.note = oldText
+      draft.skills.note ??= ''
+      delete draft.profile.skills
+      draft.labels.skills ??= 'Skills'
+      for (const group of draft.skills.groups) {
+        if (!ids.has(group.projectId)) group.projectId = ''
+        normalizeFigure(group,work)
+      }
+    }
+    if (!draft.education && original.education) {
+      draft.education = clone(original.education)
+      if (draft.profile.education === 'PhD in Electrical and Electronics Engineering, BITS Pilani · 2025') {
+        draft.profile.education = ''
+      }
+    }
+    draft.profile.education ??= ''
+    if (original.labels.education != null) draft.labels.education ??= original.labels.education
+    if (!draft.career && original.career) {
+      draft.career = clone(original.career)
+      draft.career.roles.forEach(matchOriginalProject)
+    }
+    if (draft.career) {
+      draft.labels.career ??= 'Experience'
+      for (const role of draft.career.roles) {
+        // Only infer links for roles predating the selector. An explicit
+        // empty string means the owner chose not to link this role.
+        if (role.projectId == null) {
+          const candidates = (original.career?.roles || []).filter(item =>
+            item.title === role.title && (item.organization === role.organization || item.dates === role.dates))
+          role.projectId = candidates.length === 1 ? candidates[0].projectId || '' : ''
+          if (role.projectId) matchOriginalProject(role)
+        }
+        if (!ids.has(role.projectId)) role.projectId = ''
+      }
+    }
+    delete draft.labels.devices
+    draft.theme ??= {...themeDefaults}
+    const legacy = !!draft.feature && !draft.slideshow
+    if (legacy) {
+      const {headline, intro, action, points, instruction} = draft.feature
+      const cover = work[0]
+      draft.slideshow = {
+        autoplay:'Off',seconds:'9',slides:[{
+          ...slideDefaults,projectId:cover.id,headline,intro,action,
+          image:clone(cover.images[0]),points:points ?? [],showPoints:points?.length ? 'On' : 'Off'
+        }]
+      }
+      draft.labels.instruction = instruction || original.labels.instruction || 'Explore the components'
+      delete draft.feature
+    }
+    for (const slide of draft.slideshow.slides) {
+      if (!ids.has(slide.projectId)) slide.projectId = work[0].id
+      slide.points ??= []
+      slide.showPoints ??= slide.points.length ? 'On' : 'Off'
+    }
+    work.forEach(project=>project.images.forEach(refreshStockCaption))
+    draft.slideshow.slides.forEach(slide=>refreshStockCaption(slide.image))
+    return legacy
+  }
+  // Match field names and value types to this site's schema. Never execute imports.
+  function matches(value, sample, key) {
+    if(key==='layout') return PortfolioLayout.valid(value) &&
+      value.sections.every(s=>!s.images?.length || matches(s.images[0],original.profile.portrait))
+    if (typeof sample === 'string') {
+      if (typeof value !== 'string') return false
+      if (key === 'seconds') return Number.isInteger(+value) && +value >= 4 && +value <= 30
+      if (key === 'diagram') return diagramChoices.includes(value)
+      if (key === 'autoplay' || key === 'showPoints') return value === 'On' || value === 'Off'
+      if (Object.hasOwn(colorLabels,key)) return /^#[a-fA-F0-9]{6}$/.test(value)
+      if (key === 'headingFont' || key === 'bodyFont') return [...fonts,'Use theme'].includes(value)
+      if (key !== 'src' && key !== 'pdf') return true
+      const type = key === 'pdf' ? /^data:application\/pdf;base64,/ : /^data:image\/(jpeg|png|webp|avif|gif);base64,/
+      return type.test(value) || /^assets\/[a-zA-Z0-9_. /-]+$/.test(value) && !value.includes('..') || value === sample
+    }
+    if (Array.isArray(sample)) {
+      if (key === 'points') {
+        const blank = { title:'',description:'',x:'',y:'' }
+        return Array.isArray(value) && value.every(point => matches(point,blank))
+      }
+      return Array.isArray(value) && value.length > 0 &&
+        value.every(item => sample.some(template => matches(item,template)))
+    }
+    return !!value && typeof value === 'object' && !Array.isArray(value) &&
+      Object.keys(value).length === Object.keys(sample).length &&
+      Object.keys(sample).every(k => Object.hasOwn(value,k) && matches(value[k],sample[k],k))
+  }
+  byId('open').onclick = () => byId('import').click()
+  byId('import').onchange = async event => {
+    const file = event.target.files[0]
+    event.target.value = ''
+    if (!file || !confirm('Import this backup and automatically save it over the current portfolio? You can undo the import in this tab.')) return
+    setBusy(true)
+    try {
+      const text = await file.text()
+      const imported = JSON.parse(text.trim().replace(/^window\.PORTFOLIO\s*=\s*/,'').replace(/;\s*$/,''))
+      const earlier = !imported.skills || !imported.career
+      const addedEcl = !imported.ecl && !!original.ecl
+      const addedEducation = !imported.education && !!original.education
+      const legacy = migrate(imported)
+      if (!matches(imported,original)) throw new Error('Incorrect schema')
+      redraw(imported,false)
+      togglePreview(false)
+      document.querySelector('aside').scrollTop = 0
+      const note = legacy ? 'Converted your opening feature and first project photo into one slide.' : 'Draft imported.'
+      changed(null,note + (addedEducation ? ' Review Education and the project links under Career.' : '') + (addedEcl ? ' Review the newly added ECL chapters and project links.' : '') + (earlier ? ' Review Skills and Career before exporting. Any custom skills text is in the skills note.' : ''))
+    } catch {
+      alert('Choose a content.js file exported from this editor or its previous single-feature edition.')
+    } finally { setBusy(false) }
+  }
+  if (location.protocol === 'file:' || !window.downloadProject) {
+    document.body.classList.add('offline')
+    byId('downloadZip').hidden = byId('zipGuide').hidden = true
+    byId('zipStatus').textContent = 'For ZIP export, open the editor through the local server. The README has the command.'
+  }
+  byId('downloadZip').onclick = async () => {
+    setBusy(true)
+    try {
+      await window.downloadProject(data)
+    } catch {
+      byId('zipStatus').textContent = 'Could not create the ZIP. Download content.js to keep your edits.'
+    } finally { setBusy(false) }
+  }
+  byId('save').onclick = async () => {
+    setBusy(true)
+    try {
+      const content = await store.backup(data)
+      const json = JSON.stringify(content,null,2).replace(/</g,'\\u003c')
+      const file = new Blob(['window.PORTFOLIO = ',json,';\n'],{ type:'text/javascript' })
+      const link = element('a')
+      link.href = URL.createObjectURL(file)
+      link.download = 'content.js'
+      document.body.append(link)
+      link.click()
+      link.remove()
+      setTimeout(() => URL.revokeObjectURL(link.href),60000)
+      byId('zipStatus').textContent='Content backup downloaded.'
+    } catch {
+      byId('zipStatus').textContent='Could not include all photos. Try downloading the full ZIP.'
+    } finally { setBusy(false) }
+  }
+
+  if (original && typeof original === 'object') {
+    migrate(original)
+    start()
+  } else {
+    byId('downloadZip').disabled = byId('save').disabled = byId('open').disabled = true
+    message('Open editor.html from the extracted portfolio folder, beside content.js and index.html.')
+  }
+  })()
+  </script>
+</body>
+</html>
