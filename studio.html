@@ -1,9 +1,9 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=robots content="noindex,nofollow"><title>Portfolio editor · Abhishek Kumar</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f7f4;color:#182e33;font:15px/1.5 system-ui}header,footer,.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}header,footer{padding:14px 3%;background:white;border-bottom:1px solid #d8e1de}h1{font-size:21px;letter-spacing:-.7px;margin:0 auto 0 0}button,select,a{color:#00665c;background:white;border:1px solid #b8cdca;border-radius:6px;padding:9px 12px;font:600 14px system-ui;text-decoration:none;cursor:pointer}button:hover,a:hover{background:#e3f4ec}.primary{background:#00665c;color:white}.primary:hover{background:#034b45}main{display:grid;grid-template-columns:minmax(320px,32%) 1fr;height:calc(100dvh - 154px);min-height:430px}aside{padding:20px;overflow:auto}select,input,textarea{width:100%;font:inherit;padding:10px;background:white;color:inherit;border:1px solid #b8cdca;border-radius:6px}textarea{resize:vertical}label{display:block;font-weight:600;margin:16px 0 5px}input,textarea{font-weight:400;margin-top:5px}iframe{border:0;width:100%;height:100%;background:white}#status{color:#00665c;font-size:13px}footer{font-size:14px;border-top:1px solid #d8e1de}footer span{flex:1;min-width:245px}#version{width:auto}.bar{justify-content:space-between}p{margin:8px 0}#toggle{display:block}main.show{display:block}main.show aside{display:none}main.show iframe{display:block;width:100%}button:disabled{opacity:.5} @media(max-width:800px){main{display:block;height:auto}iframe{display:none;height:75dvh}main.show iframe{display:block}main.show aside{display:none}#toggle{display:block}header{position:sticky;top:0}h1{width:100%}aside{padding:14px}footer{padding-bottom:30px}}
-#design{background:white;border:1px solid #c9dad6;border-radius:9px;padding:12px;margin:14px 0}#design summary{cursor:pointer;font-weight:650;color:#00665c}#design label{font-size:14px;margin:10px 0}#design select{margin-top:4px;font-weight:400;padding:7px}#design button{width:100%}#design p{font-size:13px;color:#42575a}aside{min-width:0}#design summary::marker{color:#087367}</style>
+#design{background:white;border:1px solid #c9dad6;border-radius:9px;padding:12px;margin:14px 0}#design summary{cursor:pointer;font-weight:650;color:#00665c}#design label{font-size:14px;margin:10px 0}#design select{margin-top:4px;font-weight:400;padding:7px}#design button{width:100%}#design p{font-size:13px;color:#42575a}aside{min-width:0}#design summary::marker{color:#087367}#newSection{padding:10px 12px;border:1px solid #b8cdca;background:white;border-radius:8px}#newSection summary{color:#00665c;cursor:pointer;font-weight:650}#inNav{width:auto}#actions{margin-top:10px}#actions .bar{justify-content:flex-start;gap:6px}#actions button{padding:8px}#deleteSec{color:#a12c27}#hint{color:#526766;font-size:13px}#entryTools{margin-top:10px;display:flex;gap:6px}#entryTools select{width:auto}#entryTools:has([hidden]){display:none}#undo:disabled{display:none}</style>
 <header><h1>Portfolio editor</h1><select id=version aria-label="Page"><option value="index.html">Full version</option><option value="lite.html">Lite version</option></select><button id=toggle>Preview</button><button id=save class=primary disabled>Download page</button></header>
-<main><aside><div class=bar><span id=status role=status>Loading…</span><button id=reset>Discard draft</button></div><p>Edit one version at a time. Drafts stay in this browser.</p><details id=design><summary>Design · Fonts, layout &amp; margins</summary><p>Applies to this version. Smaller screens adapt automatically.</p><div id=options></div><button id=defaults>Reset design only</button></details><label for=group>Section</label><select id=group></select><div id=fields></div></aside><iframe sandbox="allow-scripts" title="Preview of your changes"></iframe></main>
+<main><aside><div class=bar><span id=status role=status>Loading…</span><button id=reset>Discard draft</button></div><p>Edit one version at a time. Drafts stay in this browser.</p><details id=design><summary>Design · Fonts, layout &amp; margins</summary><p>Applies to this version. Smaller screens adapt automatically.</p><div id=options></div><button id=defaults>Reset design only</button></details><details id=newSection><summary>＋ Add section</summary><form id=addForm><label>Section title<input id=secName required maxlength=80 placeholder="Certifications"></label><label>Content type<select id=kind><option value=paragraph>Paragraph</option><option value=list>List · one item per line</option></select></label><label>Content<textarea id=secBody required rows=4></textarea></label><label><input type=checkbox id=inNav> Include in navigation</label><button class=primary>Create section</button></form></details><label for=group>Section</label><select id=group></select><div id=actions><div class=bar><button id=rename>Rename</button><button id=higher>↑ Up</button><button id=lower>↓ Down</button><button id=hide>Hide</button><button id=deleteSec>Delete</button></div><div id=entryTools><select id=entryType aria-label="New content"><option value=paragraph>Paragraph</option><option value=link>Link</option></select><button id=more>Add content</button></div></div><p id=hint></p><p style="font-size:12px" id=privacyNote>Hidden content remains in the HTML. Delete it to remove it from the page.</p><button id=undo disabled>Undo last change</button><div id=fields></div></aside><iframe sandbox="allow-scripts" title="Preview of your changes"></iframe></main>
 <footer><span><b>Ready to publish?</b> Download the page, then upload that exact filename to GitHub and choose Commit changes. Only a repository writer can publish.</span><a href="https://github.com/abhishek-kumar-phd/abhishek-kumar-phd.github.io/upload/main" target=_blank rel=noopener>Open GitHub upload ↗</a><a href="./" target=_blank rel=noopener>Live site ↗</a></footer>
 <script>
 const $=id=>document.getElementById(id),v=$('version'),g=$('group'),f=$('fields'),frame=document.querySelector('iframe'),statusEl=$('status');
@@ -28,7 +28,7 @@ function designUI(){
  let l=document.createElement('label'),sel=document.createElement('select');l.textContent=title;sel.id='opt-'+id;
  sel.add(new Option('Original',''));values.forEach(val=>sel.add(new Option(val.split(',')[0],val)));
  let current=(changes.design||stored)?.[id];if(values.includes(current))sel.value=current;
- sel.onchange=()=>{applyDesign();persist();preview()};l.append(sel);box.append(l)
+ sel.onchange=()=>{checkpoint();applyDesign();persist();preview()};l.append(sel);box.append(l)
  }
  if(changes.design)applyDesign()
 }
@@ -58,7 +58,7 @@ function applyDesign(){
  css+='body :is(main,#main,dialog){overflow-wrap:anywhere}body #main .author__bio{white-space:normal!important}body .intro .bio,body .intro aside{min-width:0}';
  let style=doc.createElement('style');style.id='ak-layout';style.dataset.options=JSON.stringify(o);style.textContent=css;doc.head.append(style)
 }
-$('defaults').onclick=()=>{if(!groups?.length||$('save').disabled)return;document.querySelectorAll('#options select').forEach(x=>x.value='');applyDesign();persist();preview()};
+$('defaults').onclick=()=>{if(!groups?.length||$('save').disabled)return;checkpoint();document.querySelectorAll('#options select').forEach(x=>x.value='');applyDesign();persist();preview()};
 function serialize(){return '<!doctype html>\n'+doc.documentElement.outerHTML}
 function preview(){
  clearTimeout(timer);
@@ -69,15 +69,15 @@ function preview(){
 }
 function valid(x){return !x.attr||(/^(https:\/\/|mailto:|tel:|#|[a-z0-9_.-]+(?:[/?#]|$))/i.test(x.value)&&!/[\s<>\\]/.test(x.value))}
 function persist(){
- try{localStorage.setItem(key,JSON.stringify({source,changes}));statusEl.textContent='Draft saved locally'}catch{statusEl.textContent='Storage unavailable · download before leaving'}
+ try{localStorage.setItem(key,JSON.stringify({source,snapshot:serialize()}));statusEl.textContent='Draft saved locally'}catch{statusEl.textContent='Storage unavailable · download before leaving'}
 }
-function show(){
+function show(){refreshTools();
  f.replaceChildren();let group=groups[g.value];if(!group)return;
  for(let x of group.items){
  let l=document.createElement('label'),i=document.createElement(x.value.length>62?'textarea':'input');
  l.textContent=x.label;if(i.tagName==='TEXTAREA')i.rows=Math.min(8,Math.ceil(x.value.length/38)+1);
  i.value=x.value;l.append(i);f.append(l);
- i.oninput=()=>{
+ let recorded=false;i.onfocus=()=>recorded=false;i.oninput=()=>{if(!recorded){checkpoint();recorded=true}
  let next=i.value;if(x.attr)next=next.trim();
  if(!valid({...x,value:next})){i.setCustomValidity('Use an https:// address, email link, phone link or local filename.');i.reportValidity();return}
  i.setCustomValidity('');x.set(next);changes[x.id]=next;persist();clearTimeout(timer);timer=setTimeout(preview,450)
@@ -85,12 +85,81 @@ function show(){
  }
  preview()
 }
-async function load(clear=false){
- let id=++seq;clearTimeout(timer);$('save').disabled=true;$('options').replaceChildren();f.replaceChildren();g.replaceChildren();frame.srcdoc='';statusEl.textContent='Loading…';active=v.value;key='ak-studio-v1-'+active;
- try{
- if(clear)try{localStorage.removeItem(key)}catch{}
- let response=await fetch(active,{cache:'no-store'});if(!response.ok)throw Error('Page unavailable');let html=await response.text();if(id!==seq)return;
- source=html;doc=new DOMParser().parseFromString(html,'text/html');groups=[];changes={};let count=0;
+let historyStack=[];
+const current=()=>groups?.[g.value]?.root;
+function blocks(){return [...doc.querySelectorAll('section.content-section[id],main section[id],aside#education')].filter(n=>n.id!=='device-details')}
+function containerOf(n){return n.closest('.pair')||n.parentElement}
+function peers(n){return blocks().filter(el=>containerOf(el)===containerOf(n))}
+function linksFor(n){return [...doc.querySelectorAll('a[href]')].filter(a=>a.getAttribute('href')==='#'+n.id)}
+function refreshTools(){
+ let n=current(),ok=blocks().includes(n),list=ok?peers(n):[],idx=list.indexOf(n);
+ $('actions').hidden=!ok;$('privacyNote').hidden=!ok;$('undo').disabled=!historyStack.length;
+ $('higher').disabled=idx<=0;$('lower').disabled=idx<0||idx===list.length-1;
+ $('hide').textContent=n?.hasAttribute?.('data-ak-hidden')?'Show':'Hide';
+ $('more').hidden=!n?.hasAttribute?.('data-ak-custom');
+ $('hint').textContent=ok?(list.length<2?'This section has a fixed position.':'Move within this layout group.'):'Select a page section to manage it.';
+}
+function checkpoint(){$('undo').disabled=false;historyStack.push([serialize(),groups[g.value]?.anchor]);if(historyStack.length>30)historyStack.shift()}
+function redraw(id){
+ clearTimeout(timer);g.replaceChildren();groups=[];changes={};collect();designUI();
+ groups.forEach((r,i)=>g.add(new Option((r.root.hasAttribute?.('data-ak-hidden')?'Hidden · ':'')+r.name,i)));
+ g.value=String(Math.max(0,groups.findIndex(r=>r.anchor===id)));show();persist()
+}
+$('undo').onclick=()=>{let last=historyStack.pop();if(!last)return;doc=new DOMParser().parseFromString(last[0],'text/html');redraw(last[1])};
+function element(tag,str){let e=doc.createElement(tag);e.textContent=str;return e}
+function appendEntry(n,type,str,url){
+ let el=element(type==='list'?'ul':type==='link'?'a':'p',type==='list'?'':str);
+ if(type==='list')str.split('\n').filter(x=>x.trim()).forEach(x=>el.append(element('li',x.trim())));
+ if(type==='link'){el.setAttribute('href',url);let p=element('p','');p.append(el);el=p}
+ if(type==='paragraph')el.style.whiteSpace='pre-line';n.append(el)
+}
+$('addForm').onsubmit=e=>{
+ e.preventDefault();if($('save').disabled)return;
+ let title=$('secName').value.trim(),body=$('secBody').value.trim();if(!title||!body)return;
+ checkpoint();let n=element('section','');n.style.overflowWrap='anywhere';n.id='section-'+Date.now().toString(36);n.className='content-section';n.dataset.akCustom='';n.append(element('h2',title));appendEntry(n,$('kind').value,body);
+ let end=doc.querySelector('#contact'),host=doc.querySelector('main,.page__content');if(end)end.before(n);else host.append(n);
+ if($('inNav').checked){
+ let a=element('a',title);a.style.overflowWrap='anywhere';a.href='#'+n.id;let nav=doc.querySelector('#nav,#site-nav .visible-links');let item=a;
+ if(nav.tagName==='UL'){item=element('li','');item.className='masthead__menu-item';item.append(a)}
+ let contact=nav.querySelector('a[href="#contact"]');if(contact)(contact.closest('li')||contact).before(item);else nav.append(item)
+ }
+ e.target.reset();$('newSection').open=false;redraw(n.id);$('group').scrollIntoView({block:'nearest'})
+};
+$('more').onclick=()=>{
+ let type=$('entryType').value,body=prompt(type==='link'?'Link label':'New paragraph');if(!body?.trim())return;
+ let url=type==='link'?prompt('Link address','https://'):null;
+ if(type==='link'&&(!url||!valid({attr:'href',value:url})||url==='https://'))return;
+ checkpoint();let n=current();appendEntry(n,type,body,url);redraw(n.id)
+};
+function move(dir){
+ let n=current(),list=peers(n),other=list[list.indexOf(n)+dir];if(!other)return;
+ checkpoint();
+ let a=n,b=other;if(containerOf(n).matches('.pair')){while(a.parentElement!==containerOf(n))a=a.parentElement;while(b.parentElement!==containerOf(other))b=b.parentElement}
+ if(dir<0)b.before(a);else b.after(a);
+ let nav=doc.querySelector('#nav,#site-nav .visible-links'),item=linksFor(n).find(x=>nav.contains(x));
+ if(item){let entries=blocks(),i=entries.indexOf(n),navItem=x=>{let l=linksFor(x).find(y=>nav.contains(y));return l?.closest('li')||l};
+ let next=entries.slice(i+1).map(navItem).find(Boolean);if(next)next.before(navItem(n));else nav.append(navItem(n))}
+ redraw(n.id)
+}
+$('higher').onclick=()=>move(-1);$('lower').onclick=()=>move(1);
+$('hide').onclick=()=>{
+ let n=current(),hide=!n.hasAttribute('data-ak-hidden');checkpoint();
+ for(let el of [n,...linksFor(n)]){if(hide){el.dataset.akHidden='';el.style.setProperty('display','none','important')}else{delete el.dataset.akHidden;el.style.removeProperty('display')}}
+ redraw(n.id)
+};
+$('deleteSec').onclick=()=>{
+ let n=current();if(!confirm('Delete “'+n.querySelector('h2').textContent+'” and its contents from this draft?'))return;
+ checkpoint();for(let a of linksFor(n)){if(a.closest('nav li'))a.closest('li').remove();else a.remove()}
+ if(n.id==='education'&&n.closest('.intro'))n.closest('.intro').style.gridTemplateColumns='25fr 70fr';
+ if(n.id==='work')doc.querySelectorAll('template[id^="d"]').forEach(t=>t.remove());
+ n.remove();redraw(null)
+};
+$('rename').onclick=()=>{
+ let n=current(),h=n.querySelector('h2'),name=prompt('Section title',h.textContent)?.trim();if(!name)return;
+ checkpoint();h.textContent=name;linksFor(n).filter(a=>a.closest('nav')).forEach(a=>a.textContent=name);redraw(n.id)
+};
+
+function collect(){let count=0;
  function add(name,root,anchor){
  if(!root)return;let items=[],n=0;
  function item(node,attr,label){
@@ -106,17 +175,26 @@ async function load(clear=false){
  if(!el.data.trim()||el.parentElement?.closest('style,script,svg,button[aria-label="Close"]')||/^[·×↗↓–]+$/.test(el.data.trim()))continue;
  item(el,null,({H1:'Name',H2:'Heading',H3:'Title',A:'Link text',TIME:'Date',STRONG:'Emphasis',DT:'Category',DD:'Details',P:'Paragraph'}[el.parentElement?.tagName]||'Text')+' '+(++n))
  }
- if(items.length)groups.push({name,items,anchor})
+ if(items.length)groups.push({name,items,anchor,root})
  }
  let q=s=>doc.querySelector(s);
- add('Profile',q('.bio,.profile_box'),null);add('About',q('#about-me'),'about-me');add('Education',q('#education'),'education');add('Hardware gallery',q('#work,.project-gallery-grid'),'work');
+ add('Profile',q('.bio,.profile_box'),null);add(q('#about-me h2')?.textContent||'About',q('#about-me'),'about-me');add(q('#education h2')?.textContent||'Education',q('#education'),'education');add(q('#work h2')?.textContent||'Hardware gallery',q('#work,.project-gallery-grid'),'work');
  doc.querySelectorAll('template[id]').forEach(t=>{add(t.content.querySelector('h2')?.textContent||t.id.replace('case-','Project · '),t.content,undefined);groups.at(-1).panel=t.id.startsWith('case-')?'data-project-case='+t.id.slice(5):'data-id='+t.id});
  for(let k of ['hardware','experience','technical-skills','publications','patents','awards','contact'])add(q('#'+k+' h2')?.textContent||k,q('#'+k),k);
- let draft;try{draft=JSON.parse(localStorage.getItem(key))}catch{}
+
+ for(const n of doc.querySelectorAll('[data-ak-custom]'))add(n.querySelector('h2').textContent,n,n.id)
+}
+async function load(clear=false){
+ $('actions').hidden=true;$('undo').disabled=true;let id=++seq;clearTimeout(timer);$('save').disabled=true;$('options').replaceChildren();f.replaceChildren();g.replaceChildren();frame.srcdoc='';statusEl.textContent='Loading…';active=v.value;key='ak-studio-v1-'+active;
+ try{
+ if(clear)try{localStorage.removeItem(key)}catch{}
+ let response=await fetch(active,{cache:'no-store'});if(!response.ok)throw Error('Page unavailable');let html=await response.text();if(id!==seq)return;
+ source=html;doc=new DOMParser().parseFromString(html,'text/html');groups=[];changes={};historyStack=[];collect(); let draft;try{draft=JSON.parse(localStorage.getItem(key))}catch{}
  statusEl.textContent='Live page loaded';
- if(draft?.source===source){changes=draft.changes;for(let x of groups.flatMap(r=>r.items))if(typeof changes[x.id]==='string'&&valid({...x,value:changes[x.id]}))x.set(changes[x.id]);statusEl.textContent='Draft restored'}
+ if(draft?.source===source&&draft.snapshot){doc=new DOMParser().parseFromString(draft.snapshot,'text/html');groups=[];collect();statusEl.textContent='Draft restored'}
+ else if(draft?.source===source){changes=draft.changes;for(let x of groups.flatMap(r=>r.items))if(typeof changes[x.id]==='string'&&valid({...x,value:changes[x.id]}))x.set(changes[x.id]);statusEl.textContent='Draft restored'}
  else if(draft)statusEl.textContent='Site updated · using live copy';
- designUI();groups.forEach((r,i)=>g.add(new Option(r.name,i)));show();$('save').disabled=false
+ designUI();groups.forEach((r,i)=>g.add(new Option((r.root.hasAttribute?.('data-ak-hidden')?'Hidden · ':'')+r.name,i)));show();$('save').disabled=false
  }catch(e){statusEl.textContent='Could not load page. Refresh to retry.';console.error(e)}
 }
 g.onchange=show;v.onchange=()=>load();$('reset').onclick=()=>{if(confirm('Discard this browser draft and reload the live page?'))load(true)};
