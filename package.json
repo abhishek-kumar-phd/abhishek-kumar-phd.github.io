@@ -1,0 +1,12 @@
+{
+  "name": "abhishek-kumar-academic-portfolio",
+  "private": true,
+  "scripts": {
+    "test:browser": "playwright test",
+    "test": "npm run test:browser"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1"
+  }
+}

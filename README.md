@@ -12,6 +12,8 @@ This repository contains the public GitHub Pages edition. Do not add private wor
 - `data/profile.json` stores public profile metadata.
 - `robots.txt` and `sitemap.xml` support indexing and discovery.
 - `edit.html` is an access-controlled editor entry point and remains excluded from indexing.
+- `social-card.png` is the dedicated 1200×630 Open Graph and Twitter preview image.
+- `privacy.html` documents the no-analytics public-site behavior.
 
 ## Validation
 

@@ -24,4 +24,25 @@ jobs:
         run: python scripts/validate_site.py
 
       - name: Check HTML
-        run: npx --yes html-validate@10 index.html lite.html edit.html
+        run: npx --yes html-validate@10 index.html lite.html privacy.html edit.html
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install browser dependencies
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Run desktop and mobile browser checks
+        run: npm test
+
+      - name: Run Lighthouse SEO and accessibility checks
+        run: |
+          npx --yes serve . -l 4173 >/tmp/portfolio-server.log 2>&1 &
+          sleep 3
+          npx --yes lighthouse@13 http://127.0.0.1:4173/index.html --chrome-flags="--headless --no-sandbox" --only-categories=accessibility,best-practices,seo --output=json --output-path=/tmp/lighthouse-index.json --quiet
+          npx --yes lighthouse@13 http://127.0.0.1:4173/lite.html --chrome-flags="--headless --no-sandbox" --only-categories=accessibility,best-practices,seo --output=json --output-path=/tmp/lighthouse-lite.json --quiet

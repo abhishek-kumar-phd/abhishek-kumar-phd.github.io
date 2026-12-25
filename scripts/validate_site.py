@@ -4,7 +4,7 @@ from urllib.parse import urlparse
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = [ROOT / "index.html", ROOT / "lite.html"]
+PAGES = [ROOT / "index.html", ROOT / "lite.html", ROOT / "privacy.html"]
 
 
 class PageParser(HTMLParser):
@@ -73,6 +73,8 @@ if not (ROOT / "robots.txt").exists():
     errors.append("missing robots.txt")
 if not (ROOT / "sitemap.xml").exists():
     errors.append("missing sitemap.xml")
+if not (ROOT / "social-card.png").exists():
+    errors.append("missing social-card.png")
 if not (ROOT / "edit.html").read_text(encoding="utf-8").lower().find("noindex") >= 0:
     errors.append("edit.html must remain noindex")
 
