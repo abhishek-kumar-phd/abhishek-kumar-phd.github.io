@@ -1,0 +1,23 @@
+{
+  "name": "Abhishek Kumar",
+  "honorificSuffix": "Ph.D.",
+  "url": "https://abhishek-kumar-phd.github.io/",
+  "email": "abhishek.k.rajput001@gmail.com",
+  "location": "Phoenix, Arizona, USA",
+  "role": "Postdoctoral Researcher",
+  "organization": "University of Arizona",
+  "affiliation": "Phoenix Children's Research Institute",
+  "expertise": [
+    "Mechanical engineering",
+    "Medical device design",
+    "Microfluidics",
+    "Portable diagnostics",
+    "Wearable hardware",
+    "Optical sensing"
+  ],
+  "profiles": {
+    "linkedin": "https://www.linkedin.com/in/abhikrrajput",
+    "orcid": "https://orcid.org/0000-0002-6818-768X",
+    "googleScholar": "https://scholar.google.com/citations?user=kNZ_NkMAAAAJ&hl=en"
+  }
+}

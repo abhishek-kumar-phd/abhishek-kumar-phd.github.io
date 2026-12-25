@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /edit.html
+
+Sitemap: https://abhishek-kumar-phd.github.io/sitemap.xml

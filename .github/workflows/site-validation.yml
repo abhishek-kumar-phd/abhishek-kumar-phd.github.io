@@ -1,0 +1,27 @@
+name: Site validation
+
+on:
+  pull_request:
+  push:
+    branches: [main, improvements]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Validate public site structure
+        run: python scripts/validate_site.py
+
+      - name: Check HTML
+        run: npx --yes html-validate@10 index.html lite.html edit.html
